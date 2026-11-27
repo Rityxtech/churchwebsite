@@ -95,17 +95,19 @@ export function PastorSection({
             </blockquote>
           )}
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3 pt-1">
             <Link
               href={isAboutPage ? "/ministries" : "/about"}
-              className="church-btn-primary px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+              className="church-btn-primary px-3 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              {isAboutPage ? "Explore Ministries & Groups" : "Our Story & Leadership"}{" "}
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <span className="truncate">
+                {isAboutPage ? "Explore Ministries" : "Our Story"}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
             </Link>
             <Link
               href="/prayer"
-              className="church-btn-outline px-5 py-2.5 text-xs sm:text-sm font-semibold"
+              className="church-btn-outline px-3 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
               Request Prayer
             </Link>

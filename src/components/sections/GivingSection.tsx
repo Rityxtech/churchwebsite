@@ -74,7 +74,29 @@ export function GivingSection({
   };
 
   const copyAccountNumber = async (id: number, acct: string) => {
-    await navigator.clipboard.writeText(acct);
+    const fallbackCopy = () => {
+      const textarea = document.createElement("textarea");
+      textarea.value = acct;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, acct.length);
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    };
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(acct);
+      } else {
+        fallbackCopy();
+      }
+    } catch {
+      fallbackCopy();
+    }
+
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };

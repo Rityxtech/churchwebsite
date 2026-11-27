@@ -644,7 +644,7 @@ export const churchConfig: ChurchConfig = {
       variant: "editorial-cards",
       enabled: true,
       title: "Pastoral Messages & Announcements",
-      subtitle: "Weekly devotionals, church updates, and prophetic encouragement.",
+      subtitle: "Devotionals, updates, and pastoral letters.",
       maxItems: 5,
     },
     {

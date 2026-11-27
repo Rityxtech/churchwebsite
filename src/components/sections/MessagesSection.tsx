@@ -82,7 +82,7 @@ export function MessagesSection({
             <div
               role="tablist"
               aria-label="Filter messages by category"
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)]"
+              className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)] overflow-x-auto no-scrollbar max-w-full"
             >
               {(
                 [
@@ -98,7 +98,7 @@ export function MessagesSection({
                   aria-selected={filter === tab.id}
                   type="button"
                   onClick={() => setFilter(tab.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     filter === tab.id
                       ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
                       : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
@@ -108,13 +108,6 @@ export function MessagesSection({
                 </button>
               ))}
             </div>
-
-            <Link
-              href="/messages"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[var(--church-primary)] hover:underline"
-            >
-              All Messages <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
           </div>
         </div>
 
@@ -176,39 +169,54 @@ export function MessagesSection({
                   <article
                     key={msg.id}
                     onClick={() => openReader(msg)}
-                    className="group cursor-pointer church-card px-4 py-3.5 flex items-center justify-between gap-4 hover:border-[var(--church-accent)] transition-all"
+                    className="group cursor-pointer church-card p-3.5 sm:px-4 sm:py-3.5 space-y-2 hover:border-[var(--church-accent)] transition-all"
                   >
-                    <div className="flex items-start gap-3 min-w-0">
-                      <span
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${meta.badgeClass}`}
-                      >
-                        <Icon className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-2 text-[11px]">
-                          <span className="font-bold uppercase tracking-wider text-[var(--church-accent)]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${meta.badgeClass}`}
+                        >
+                          <Icon className="w-4 h-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 leading-tight">
+                          <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--church-accent)] whitespace-nowrap">
                             {meta.label}
                           </span>
-                          <span className="text-[var(--church-muted)]">• {msg.author}</span>
+                          <span className="block text-[11px] text-[var(--church-muted)] truncate mt-0.5">
+                            {msg.author}
+                          </span>
                         </div>
-                        <h3 className="font-heading text-base font-bold truncate group-hover:text-[var(--church-primary)]">
-                          {msg.title}
-                        </h3>
-                        <p className="text-xs text-[var(--church-muted)] line-clamp-1">
-                          {msg.body}
-                        </p>
                       </div>
+
+                      <span className="w-7 h-7 rounded-full bg-[var(--church-secondary)] text-[var(--church-primary)] group-hover:bg-[var(--church-primary)] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
                     </div>
 
-                    <span className="w-8 h-8 rounded-full bg-[var(--church-secondary)] text-[var(--church-primary)] group-hover:bg-[var(--church-primary)] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </span>
+                    <div className="space-y-1">
+                      <h3 className="font-heading text-base font-bold leading-snug line-clamp-2 group-hover:text-[var(--church-primary)]">
+                        {msg.title}
+                      </h3>
+                      <p className="text-xs text-[var(--church-muted)] line-clamp-2 leading-relaxed">
+                        {msg.body}
+                      </p>
+                    </div>
                   </article>
                 );
               })}
             </div>
           </div>
         )}
+
+        <div className="flex justify-end !mt-3">
+          <Link
+            href="/messages"
+            className="church-btn-primary w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-between sm:justify-center gap-2 shadow-sm"
+          >
+            <span>View All Pastoral Messages</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {/* Distraction-Free In-Page Reader Modal */}

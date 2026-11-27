@@ -98,13 +98,6 @@ export function SermonsSection({
                 </button>
               ))}
             </div>
-
-            <Link
-              href="/sermons"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[var(--church-primary)] hover:underline"
-            >
-              Full Library <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
           </div>
         </div>
 
@@ -151,16 +144,23 @@ export function SermonsSection({
                     </span>
                   )}
 
-                  <div className="relative z-10 p-5 sm:p-6 w-full space-y-1.5">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur inline-flex items-center gap-1">
-                        {kind === "video" && <Video className="w-3 h-3" aria-hidden="true" />}
-                        {kind === "audio" && <Headphones className="w-3 h-3" aria-hidden="true" />}
-                        {kind === "article" && <BookOpen className="w-3 h-3" aria-hidden="true" />}
-                        {kind === "video" ? "Video Sermon" : kind === "audio" ? "Audio Message" : "Written Message"}
+                  {/* Top Badge Row */}
+                  <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                    <span className="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 inline-flex items-center gap-1.5">
+                      {kind === "video" && <Video className="w-3 h-3" aria-hidden="true" />}
+                      {kind === "audio" && <Headphones className="w-3 h-3" aria-hidden="true" />}
+                      {kind === "article" && <BookOpen className="w-3 h-3" aria-hidden="true" />}
+                      {kind === "video" ? "Video Sermon" : kind === "audio" ? "Audio Message" : "Written Message"}
+                    </span>
+                    {featured.series && (
+                      <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-black/35 backdrop-blur-sm text-white/85">
+                        {featured.series}
                       </span>
-                      {featured.series && <span className="text-white/75">{featured.series}</span>}
-                    </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Title & Description */}
+                  <div className="relative z-10 p-5 sm:p-6 pt-24 w-full space-y-1.5">
                     <h3 className="font-heading text-xl sm:text-2xl font-bold leading-snug">
                       {featured.title}
                     </h3>
@@ -185,9 +185,9 @@ export function SermonsSection({
                   <article
                     key={sermon.id}
                     onClick={() => openMediaModal(sermon)}
-                    className="group cursor-pointer church-card p-3 flex items-center gap-3.5 hover:border-[var(--church-accent)] transition-all"
+                    className="group cursor-pointer church-card p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5 hover:border-[var(--church-accent)] transition-all"
                   >
-                    <div className="relative w-28 sm:w-32 aspect-video rounded-md overflow-hidden bg-[var(--church-primary)]/10 shrink-0">
+                    <div className="relative w-full sm:w-36 aspect-video rounded-md overflow-hidden bg-[var(--church-primary)]/10 shrink-0">
                       {thumb && (
                         <img
                           src={thumb}
@@ -222,12 +222,12 @@ export function SermonsSection({
                         >
                           {kind === "video" ? "Video" : kind === "audio" ? "Audio" : "Message"}
                         </span>
-                        <span className="text-[var(--church-muted)] truncate">{sermon.preacher}</span>
+                        <span className="text-[var(--church-muted)]">{sermon.preacher}</span>
                       </div>
-                      <h3 className="font-heading text-base font-bold leading-snug truncate group-hover:text-[var(--church-primary)]">
+                      <h3 className="font-heading text-base font-bold leading-snug line-clamp-2 group-hover:text-[var(--church-primary)]">
                         {sermon.title}
                       </h3>
-                      <p className="text-xs text-[var(--church-muted)] line-clamp-1">
+                      <p className="text-xs text-[var(--church-muted)] line-clamp-2 leading-relaxed">
                         {sermon.description}
                       </p>
                     </div>
@@ -237,6 +237,16 @@ export function SermonsSection({
             </div>
           </div>
         )}
+
+        <div className="flex justify-end !mt-3">
+          <Link
+            href="/sermons"
+            className="church-btn-primary w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-between sm:justify-center gap-2 shadow-sm"
+          >
+            <span>Explore Full Sermon Library</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {/* Native In-Page Media Player / Reader Modal */}
