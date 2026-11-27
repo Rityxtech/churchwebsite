@@ -1,0 +1,285 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import {
+  MapPin,
+  CalendarCheck,
+  Coffee,
+  Baby,
+  BookOpen,
+  Sparkles,
+  ChevronDown,
+  Car,
+  Clock,
+  ExternalLink,
+  Phone,
+} from "lucide-react";
+import { SiteShell } from "@/components/layout/SiteShell";
+import { CustomSelect } from "@/components/ui/CustomSelect";
+import { LocationMapSection } from "@/components/sections/LocationMapSection";
+import { churchConfig } from "@/config/church.config";
+
+const EXPECTATION_ICONS = [Coffee, Baby, BookOpen, Sparkles];
+
+export default function VisitPage() {
+  const { identity } = churchConfig;
+  const { visit } = churchConfig.pages;
+
+  const serviceOptions = visit.serviceOptions || [
+    "Sunday First Service (8:00 AM)",
+    "Sunday Family Worship (10:30 AM)",
+  ];
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [serviceChoice, setServiceChoice] = useState(serviceOptions[0]);
+  const [guests, setGuests] = useState("1 Adult");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  const fullAddress = `${identity.address}, ${identity.cityCountry}`;
+  const mapSrc =
+    visit.mapEmbedUrl ||
+    `https://maps.google.com/maps?q=${encodeURIComponent(fullAddress)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+  const googleMapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+
+  const handleRsvp = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          subject: `Plan a Visit RSVP (${serviceChoice} • ${guests})`,
+          message: `${name} plans to attend ${serviceChoice} (${guests}). Phone: ${phone || "N/A"}`,
+          isPrayerRequest: false,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setPhone("");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <SiteShell>
+      {/* Compact Consistent Page Header */}
+      <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8 bg-[var(--church-secondary)]/45 border-b border-[var(--church-border)]">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <p className="text-[11px] uppercase tracking-widest font-bold text-[var(--church-accent)]">
+              {visit.eyebrow}
+            </p>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">
+              {visit.title}
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--church-muted)]">
+              {visit.subtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a href="#live-map" className="church-btn-outline church-btn-sm">
+              <MapPin className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />
+              View Live Map
+            </a>
+            <a href="#visit-rsvp-form" className="church-btn-primary church-btn-sm">
+              <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              RSVP Now
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content: What to Expect + FAQs (Left) & RSVP Form (Right) */}
+      <section className="church-section">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Left 7 Cols */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="space-y-3">
+              <h2 className="font-heading text-2xl font-bold">What to Expect</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {visit.expectations.map((item, idx) => {
+                  const Icon = EXPECTATION_ICONS[idx % EXPECTATION_ICONS.length];
+                  return (
+                    <article
+                      key={item.title}
+                      className="church-card p-4 sm:p-5 space-y-2 hover:-translate-y-0.5 transition-all"
+                    >
+                      <span className="w-9 h-9 rounded-lg bg-[var(--church-secondary)] text-[var(--church-accent)] inline-flex items-center justify-center">
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <h3 className="font-heading text-base sm:text-lg font-bold">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[var(--church-muted)] leading-relaxed">
+                        {item.description}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Interactive First-Time Guest FAQ Accordion */}
+            {visit.faqs && visit.faqs.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="font-heading text-2xl font-bold">Common Questions</h2>
+                <div className="space-y-2">
+                  {visit.faqs.map((faq, idx) => {
+                    const isOpen = openFaq === idx;
+                    return (
+                      <div key={faq.question} className="church-card overflow-hidden">
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenFaq(isOpen ? null : idx)}
+                          className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 font-semibold text-sm hover:bg-[var(--church-secondary)]/40 transition-colors"
+                        >
+                          <span>{faq.question}</span>
+                          <ChevronDown
+                            className={`w-4 h-4 shrink-0 text-[var(--church-muted)] transition-transform ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="px-4 pb-3.5 text-xs sm:text-sm text-[var(--church-muted)] leading-relaxed border-t border-[var(--church-border)] pt-2.5">
+                            {faq.answer}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right 5 Cols: RSVP Form */}
+          <form
+            id="visit-rsvp-form"
+            onSubmit={handleRsvp}
+            aria-labelledby="visit-rsvp-heading"
+            className="lg:col-span-5 church-card p-5 sm:p-6 space-y-3.5 lg:sticky lg:top-20 shadow-lg border-t-4 border-t-[var(--church-accent)]"
+          >
+            <div className="flex items-center gap-2 text-[var(--church-accent)] text-xs font-semibold uppercase tracking-wider">
+              <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+              VIP Guest Welcome
+            </div>
+            <div>
+              <h2 id="visit-rsvp-heading" className="font-heading text-xl font-bold">
+                I’m Coming This Sunday
+              </h2>
+              <p className="text-xs text-[var(--church-muted)] mt-0.5 truncate">
+                Let us know you’re coming so our team can welcome you.
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="visit-service" className="block text-xs font-semibold mb-1">
+                Which Service?
+              </label>
+              <CustomSelect
+                id="visit-service"
+                value={serviceChoice}
+                onChange={setServiceChoice}
+                options={serviceOptions}
+                className="!min-h-[42px] !py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="visit-name" className="block text-xs font-semibold mb-1">
+                Full Name <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="visit-name"
+                required
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="church-input !min-h-[42px] !py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="visit-email" className="block text-xs font-semibold mb-1">
+                Email Address <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="visit-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="church-input !min-h-[42px] !py-2 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="visit-phone" className="block text-xs font-semibold mb-1">
+                  Phone
+                </label>
+                <input
+                  id="visit-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="church-input !min-h-[42px] !py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="visit-guests" className="block text-xs font-semibold mb-1">
+                  Who’s Coming?
+                </label>
+                <CustomSelect
+                  id="visit-guests"
+                  value={guests}
+                  onChange={setGuests}
+                  options={["1 Adult", "Couple / 2 Adults", "Family with Kids", "Group"]}
+                  className="!min-h-[42px] !py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            {status === "sent" && (
+              <p role="status" className="text-xs sm:text-sm font-medium text-emerald-700">
+                We can’t wait to welcome you! Our hospitality team will be ready for you.
+              </p>
+            )}
+            {status === "error" && (
+              <p role="alert" className="text-xs sm:text-sm font-medium text-red-600">
+                Could not submit RSVP. Please try again.
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="church-btn-primary w-full py-3 font-semibold text-sm disabled:opacity-60"
+            >
+              {status === "sending" ? "Confirming..." : "Reserve My Welcome"}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* Live Map Location & Parking Info */}
+      <LocationMapSection />
+    </SiteShell>
+  );
+}

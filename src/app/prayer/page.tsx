@@ -1,0 +1,416 @@
+"use client";
+
+import { useMemo, useState, type FormEvent } from "react";
+import {
+  Quote,
+  HeartHandshake,
+  Search,
+  Heart,
+  Sparkles,
+  Clock,
+  CheckCircle2,
+  Send,
+} from "lucide-react";
+import { SiteShell } from "@/components/layout/SiteShell";
+import { CustomSelect } from "@/components/ui/CustomSelect";
+import { Pagination } from "@/components/ui/Pagination";
+import { churchConfig } from "@/config/church.config";
+
+const PRAYER_CATEGORIES = [
+  "General Prayer",
+  "Healing & Strength",
+  "Family & Marriage",
+  "Guidance & Provision",
+  "Salvation & Faith",
+  "Thanksgiving / Testimony",
+] as const;
+
+const FILTER_TABS = ["All", "Family", "Healing", "Community", "Testimony"] as const;
+const PAGE_SIZE = 6;
+
+function inferCategory(quote: string, roleOrCity: string): string {
+  const hay = `${quote} ${roleOrCity}`.toLowerCase();
+  if (hay.includes("heal") || hay.includes("recover") || hay.includes("health")) return "Healing";
+  if (hay.includes("family") || hay.includes("home") || hay.includes("children")) return "Family";
+  if (hay.includes("group") || hay.includes("accountability") || hay.includes("outreach"))
+    return "Community";
+  return "Testimony";
+}
+
+export default function PrayerPage() {
+  const { prayer } = churchConfig.pages;
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [category, setCategory] = useState<string>(PRAYER_CATEGORIES[0]);
+  const [requestText, setRequestText] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  const [query, setQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<(typeof FILTER_TABS)[number]>("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [amenMap, setAmenMap] = useState<Record<string, boolean>>({});
+
+  const enrichedTestimonies = useMemo(() => {
+    return prayer.testimonies.map((t, idx) => ({
+      ...t,
+      category: inferCategory(t.quote, t.roleOrCity),
+      baseAmen: 12 + idx * 7,
+    }));
+  }, [prayer.testimonies]);
+
+  const filteredTestimonies = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return enrichedTestimonies.filter((t) => {
+      if (activeTab !== "All" && t.category !== activeTab) return false;
+      if (q) {
+        const hay = `${t.name} ${t.roleOrCity} ${t.quote} ${t.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [enrichedTestimonies, activeTab, query]);
+
+  const paginatedTestimonies = filteredTestimonies.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+
+  const handleFilterChange = (tab: (typeof FILTER_TABS)[number]) => {
+    setActiveTab(tab);
+    setCurrentPage(1);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setQuery(value);
+    setCurrentPage(1);
+  };
+
+  const toggleAmen = (key: string) => {
+    setAmenMap((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handlePrayer = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          subject: `Prayer Request: ${category}`,
+          message: requestText,
+          isPrayerRequest: true,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setRequestText("");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <SiteShell>
+      {/* Compact Consistent Page Header */}
+      <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8 bg-[var(--church-secondary)]/45 border-b border-[var(--church-border)]">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <p className="text-[11px] uppercase tracking-widest font-bold text-[var(--church-accent)]">
+              Faith &amp; Pastoral Care
+            </p>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">
+              {prayer.title}
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--church-muted)]">
+              {prayer.subtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="px-3.5 py-2 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />
+              <span>{prayer.testimonies.length} Shared Testimonies</span>
+            </div>
+            <div className="px-3.5 py-2 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center gap-2">
+              <HeartHandshake className="w-3.5 h-3.5 text-[var(--church-primary)]" aria-hidden="true" />
+              <span>Pastors Pray Daily</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Scalable 12-Col Layout */}
+      <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 7 Cols: Searchable, Filterable & Paginated Testimonies */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold">
+                Testimonies of God’s Faithfulness
+              </h2>
+              <span className="text-xs font-semibold text-[var(--church-muted)]">
+                {filteredTestimonies.length}{" "}
+                {filteredTestimonies.length === 1 ? "story" : "stories"}
+              </span>
+            </div>
+
+            {/* Search & Category Filter Toolbar */}
+            <div className="church-card p-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search
+                  className="w-4 h-4 text-[var(--church-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  placeholder="Search testimonies or members..."
+                  aria-label="Search testimonies"
+                  className="church-input !min-h-[38px] !py-1.5 !pl-9 text-sm"
+                />
+              </div>
+
+              <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[var(--church-secondary)]/70 overflow-x-auto no-scrollbar max-w-full">
+                {FILTER_TABS.map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => handleFilterChange(tab)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                      activeTab === tab
+                        ? "bg-[var(--church-surface)] text-[var(--church-primary)] shadow-xs"
+                        : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Testimonies Grid */}
+            {paginatedTestimonies.length === 0 ? (
+              <div className="church-card p-8 text-center space-y-2">
+                <p className="font-heading text-lg font-bold">No matching testimonies</p>
+                <p className="text-sm text-[var(--church-muted)]">
+                  Try clearing your search or selecting a different category.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {paginatedTestimonies.map((t) => {
+                    const isAmen = Boolean(amenMap[t.name]);
+                    const count = t.baseAmen + (isAmen ? 1 : 0);
+                    return (
+                      <article
+                        key={t.name}
+                        className="church-card p-5 flex flex-col justify-between gap-4 hover:border-[var(--church-accent)] transition-colors"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <Quote
+                              className="w-5 h-5 text-[var(--church-accent)] opacity-85"
+                              aria-hidden="true"
+                            />
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-[var(--church-secondary)] text-[var(--church-primary)]">
+                              {t.category}
+                            </span>
+                          </div>
+                          <blockquote className="text-sm sm:text-[15px] leading-relaxed text-[var(--church-fg)]">
+                            “{t.quote}”
+                          </blockquote>
+                        </div>
+
+                        <div className="pt-3 border-t border-[var(--church-border)] flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[var(--church-primary)] truncate">
+                              {t.name}
+                            </p>
+                            <p className="text-[11px] text-[var(--church-muted)] truncate">
+                              {t.roleOrCity}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleAmen(t.name)}
+                            aria-pressed={isAmen}
+                            className={`px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors shrink-0 ${
+                              isAmen
+                                ? "bg-[var(--church-accent)]/15 border-[var(--church-accent)] text-[var(--church-accent)]"
+                                : "border-[var(--church-border)] text-[var(--church-muted)] hover:text-[var(--church-primary)] hover:bg-[var(--church-secondary)]/50"
+                            }`}
+                          >
+                            <Heart
+                              className={`w-3.5 h-3.5 ${isAmen ? "fill-current" : ""}`}
+                              aria-hidden="true"
+                            />
+                            <span>Amen ({count})</span>
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                <Pagination
+                  currentPage={currentPage}
+                  totalItems={filteredTestimonies.length}
+                  pageSize={PAGE_SIZE}
+                  onPageChange={setCurrentPage}
+                />
+              </>
+            )}
+          </div>
+
+          {/* Right 5 Cols: Sticky Confidential Prayer Form + Prayer Hours */}
+          <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+            <form
+              onSubmit={handlePrayer}
+              aria-labelledby="prayer-form-heading"
+              className="church-card overflow-hidden"
+            >
+              <div className="h-1 bg-gradient-to-r from-[var(--church-primary)] via-[var(--church-accent)] to-[var(--church-primary)]" />
+
+              <div className="p-5 sm:p-6 space-y-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--church-accent)]">
+                    <HeartHandshake className="w-4 h-4" aria-hidden="true" />
+                    Confidential Pastoral Prayer
+                  </div>
+                  <h2 id="prayer-form-heading" className="font-heading text-xl font-bold">
+                    Submit a Prayer Request
+                  </h2>
+                  <p className="text-xs text-[var(--church-muted)]">
+                    Prayed over privately by our pastoral team.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="prayer-name"
+                      className="block text-xs font-semibold mb-1"
+                    >
+                      Your Name <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="prayer-name"
+                      required
+                      autoComplete="name"
+                      placeholder="Grace Johnson"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="church-input !min-h-[42px] !py-2 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="prayer-email"
+                      className="block text-xs font-semibold mb-1"
+                    >
+                      Email <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="prayer-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="church-input !min-h-[42px] !py-2 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prayer-category"
+                    className="block text-xs font-semibold mb-1"
+                  >
+                    Prayer Focus
+                  </label>
+                  <CustomSelect
+                    id="prayer-category"
+                    value={category}
+                    onChange={setCategory}
+                    options={[...PRAYER_CATEGORIES]}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prayer-text"
+                    className="block text-xs font-semibold mb-1"
+                  >
+                    How Can We Pray With You? <span aria-hidden="true">*</span>
+                  </label>
+                  <textarea
+                    id="prayer-text"
+                    rows={4}
+                    required
+                    placeholder="Share your prayer request or praise report..."
+                    value={requestText}
+                    onChange={(e) => setRequestText(e.target.value)}
+                    className="church-input text-sm"
+                  />
+                </div>
+
+                {status === "sent" && (
+                  <div
+                    role="status"
+                    className="p-3 rounded-[var(--church-radius)] bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm font-medium text-emerald-800 flex items-start gap-2"
+                  >
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      Your prayer request has been shared with our pastors. We are standing in faith with you!
+                    </span>
+                  </div>
+                )}
+
+                {status === "error" && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-[var(--church-radius)] bg-red-500/10 border border-red-500/30 text-xs sm:text-sm font-medium text-red-700"
+                  >
+                    Could not submit request. Please try again.
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  className="church-btn-primary w-full py-2.5 text-sm font-semibold gap-2 disabled:opacity-60"
+                >
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                  {status === "sending" ? "Sending..." : "Send Prayer Request"}
+                </button>
+              </div>
+            </form>
+
+            {/* Supportive Prayer Gatherings & Scripture Card */}
+            <div className="church-card p-5 space-y-2.5 bg-[var(--church-secondary)]/45">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--church-primary)]">
+                <Clock className="w-4 h-4 text-[var(--church-accent)]" aria-hidden="true" />
+                Midweek Prayer &amp; Care
+              </div>
+              <p className="text-xs sm:text-sm text-[var(--church-muted)] leading-relaxed">
+                “The prayer of a righteous person is powerful and effective.” — James 5:16. Join our Wednesday Word &amp; Prayer gathering at 6:00 PM in person or online.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

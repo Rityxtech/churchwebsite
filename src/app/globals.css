@@ -1,26 +1,249 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --church-primary: #1e3a5f;
+  --church-primary-fg: #ffffff;
+  --church-secondary: #f3f0ea;
+  --church-accent: #c88a2e;
+  --church-bg: #fcfbf9;
+  --church-surface: #ffffff;
+  --church-fg: #14181f;
+  --church-muted: #5c6470;
+  --church-border: #e5e0d8;
+  --church-heading-font: Georgia, serif;
+  --church-body-font: system-ui, sans-serif;
+  --church-radius: 0.75rem;
+  --church-section-py-mobile: 1.5rem;
+  --church-section-py-tablet: 2.25rem;
+  --church-section-py-desktop: 2.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.church-section {
+  padding-block: var(--church-section-py-mobile);
+  padding-inline: 1rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (min-width: 768px) {
+  .church-section {
+    padding-block: var(--church-section-py-tablet);
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .church-section {
+    padding-block: var(--church-section-py-desktop);
+    padding-inline: 2rem;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--church-bg);
+  color: var(--church-fg);
+  font-family: var(--church-body-font);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--church-heading-font);
+}
+
+.church-card {
+  background-color: var(--church-surface);
+  border: 1px solid var(--church-border);
+  border-radius: var(--church-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.church-card:hover {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+
+@layer components {
+  .church-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--church-primary);
+    color: var(--church-primary-fg);
+    border: 1px solid transparent;
+    border-radius: var(--church-radius);
+    min-height: 44px;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .church-btn-primary:hover {
+    opacity: 0.92;
+  }
+
+  .church-btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--church-accent);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: var(--church-radius);
+    min-height: 44px;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .church-btn-accent:hover {
+    opacity: 0.92;
+  }
+
+  .church-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--church-surface);
+    color: var(--church-fg);
+    border: 1px solid var(--church-border);
+    border-radius: var(--church-radius);
+    min-height: 44px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .church-btn-outline:hover {
+    background-color: var(--church-secondary);
+  }
+
+  .church-btn-live {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    border: 1px solid #dc2626;
+    border-radius: var(--church-radius);
+    min-height: 44px;
+    animation: church-live-pulse 2.4s ease-in-out infinite;
+  }
+
+  .church-btn-live:hover {
+    opacity: 0.92;
+  }
+
+  .church-btn-sm {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+    font-weight: 600;
+    gap: 0.375rem;
+    white-space: nowrap;
+  }
+}
+
+.church-input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  padding: 0.65rem 0.875rem;
+  background-color: var(--church-surface);
+  border: 1px solid var(--church-border);
+  border-radius: var(--church-radius);
+  color: var(--church-fg);
+  width: 100%;
+}
+
+textarea.church-input {
+  resize: vertical;
+  max-height: 12rem;
+}
+
+.church-input:user-invalid {
+  border-color: #dc2626;
+}
+
+.church-input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--church-accent);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes church-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.church-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: church-marquee 28s linear infinite;
+}
+
+.church-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes church-live-pulse {
+  0%,
+  100% {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35);
+  }
+  50% {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+  }
+}
+
+@keyframes church-ken-burns-a {
+  0% {
+    transform: scale(1) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.32) translate3d(-4%, -3%, 0);
+  }
+}
+
+@keyframes church-ken-burns-b {
+  0% {
+    transform: scale(1.3) translate3d(4%, -2%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(-3%, 2%, 0);
+  }
+}
+
+.church-ken-burns-a {
+  will-change: transform;
+  transform-origin: center center;
+  animation: church-ken-burns-a 6s linear infinite alternate;
+}
+
+.church-ken-burns-b {
+  will-change: transform;
+  transform-origin: center center;
+  animation: church-ken-burns-b 6s linear infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .church-ken-burns-a,
+  .church-ken-burns-b {
+    animation: none;
+  }
+  .church-btn-live {
+    animation: none;
+    background-color: #dc2626;
+    border-color: #dc2626;
+  }
 }

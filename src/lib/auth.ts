@@ -1,0 +1,152 @@
+import { cookies } from "next/headers";
+import { SignJWT, jwtVerify } from "jose";
+import bcrypt from "bcryptjs";
+
+export type UserRole =
+  | "PASTOR_ADMIN"
+  | "CHURCH_WORKER"
+  | "COMMUNITY_ADMIN"
+  | "MEMBER";
+
+export interface SessionPayload {
+  userId: number;
+  email: string;
+  name: string;
+  role: UserRole;
+}
+
+export const SESSION_COOKIE_NAME = "church_admin_session";
+const SESSION_DURATION_SECONDS = 60 * 60 * 12; // 12 hours
+
+function getSecretKey(): Uint8Array {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 16) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET must be set to a strong secret in production.");
+    }
+    return new TextEncoder().encode("dev-only-insecure-fallback-secret-change-me");
+  }
+  return new TextEncoder().encode(secret);
+}
+
+export async function hashPassword(plainPassword: string): Promise<string> {
+  return bcrypt.hash(plainPassword, 12);
+}
+
+export async function verifyPassword(
+  plainPassword: string,
+  hash: string
+): Promise<boolean> {
+  return bcrypt.compare(plainPassword, hash);
+}
+
+export async function createSessionToken(payload: SessionPayload): Promise<string> {
+  return new SignJWT({ ...payload })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_DURATION_SECONDS}s`)
+    .sign(getSecretKey());
+}
+
+export async function verifySessionToken(
+  token: string
+): Promise<SessionPayload | null> {
+  try {
+    const { payload } = await jwtVerify(token, getSecretKey());
+    if (
+      typeof payload.userId !== "number" ||
+      typeof payload.email !== "string" ||
+      typeof payload.name !== "string" ||
+      (payload.role !== "PASTOR_ADMIN" &&
+        payload.role !== "CHURCH_WORKER" &&
+        payload.role !== "COMMUNITY_ADMIN" &&
+        payload.role !== "MEMBER")
+    ) {
+      return null;
+    }
+    return {
+      userId: payload.userId,
+      email: payload.email,
+      name: payload.name,
+      role: payload.role,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function setSessionCookie(payload: SessionPayload): Promise<void> {
+  const token = await createSessionToken(payload);
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_DURATION_SECONDS,
+  });
+}
+
+export async function clearSessionCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE_NAME);
+}
+
+export async function getCurrentSession(): Promise<SessionPayload | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) return null;
+  return verifySessionToken(token);
+}
+
+export async function requireSession(
+  allowedRoles?: UserRole[]
+): Promise<SessionPayload> {
+  const session = await getCurrentSession();
+  if (!session) {
+    throw new Error("UNAUTHORIZED");
+  }
+  if (allowedRoles && !allowedRoles.includes(session.role)) {
+    throw new Error("FORBIDDEN");
+  }
+  return session;
+}
+
+export interface PasswordResetPayload {
+  userId: number;
+  email: string;
+  pwHashPrefix: string;
+}
+
+export async function createPasswordResetToken(
+  payload: PasswordResetPayload
+): Promise<string> {
+  return new SignJWT({ ...payload, purpose: "password-reset" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("30m")
+    .sign(getSecretKey());
+}
+
+export async function verifyPasswordResetToken(
+  token: string
+): Promise<PasswordResetPayload | null> {
+  try {
+    const { payload } = await jwtVerify(token, getSecretKey());
+    if (
+      payload.purpose !== "password-reset" ||
+      typeof payload.userId !== "number" ||
+      typeof payload.email !== "string" ||
+      typeof payload.pwHashPrefix !== "string"
+    ) {
+      return null;
+    }
+    return {
+      userId: payload.userId,
+      email: payload.email,
+      pwHashPrefix: payload.pwHashPrefix,
+    };
+  } catch {
+    return null;
+  }
+}
