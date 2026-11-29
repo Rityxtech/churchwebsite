@@ -87,13 +87,13 @@ export default function VisitPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <a href="#live-map" className="church-btn-outline church-btn-sm">
-              <MapPin className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0">
+            <a href="#live-map" className="church-btn-outline church-btn-sm justify-center">
+              <MapPin className="w-3.5 h-3.5 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
               View Live Map
             </a>
-            <a href="#visit-rsvp-form" className="church-btn-primary church-btn-sm">
-              <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <a href="#visit-rsvp-form" className="church-btn-primary church-btn-sm justify-center">
+              <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               RSVP Now
             </a>
           </div>
@@ -101,29 +101,31 @@ export default function VisitPage() {
       </section>
 
       {/* Main Content: What to Expect + FAQs (Left) & RSVP Form (Right) */}
-      <section className="church-section">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <section className="py-4 md:py-10 px-4 md:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
           {/* Left 7 Cols */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-3">
-              <h2 className="font-heading text-2xl font-bold">What to Expect</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+            <div className="space-y-2.5 sm:space-y-3">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold">What to Expect</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3.5">
                 {visit.expectations.map((item, idx) => {
                   const Icon = EXPECTATION_ICONS[idx % EXPECTATION_ICONS.length];
                   return (
                     <article
                       key={item.title}
-                      className="church-card p-4 sm:p-5 space-y-2 hover:-translate-y-0.5 transition-all"
+                      className="church-card p-3 sm:p-5 flex items-start gap-3 sm:block sm:space-y-2 hover:-translate-y-0.5 transition-all"
                     >
-                      <span className="w-9 h-9 rounded-lg bg-[var(--church-secondary)] text-[var(--church-accent)] inline-flex items-center justify-center">
+                      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[var(--church-secondary)] text-[var(--church-accent)] inline-flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
                         <Icon className="w-4 h-4" aria-hidden="true" />
                       </span>
-                      <h3 className="font-heading text-base sm:text-lg font-bold">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[var(--church-muted)] leading-relaxed">
-                        {item.description}
-                      </p>
+                      <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                        <h3 className="font-heading text-sm sm:text-lg font-bold leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[var(--church-muted)] leading-snug sm:leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
                     </article>
                   );
                 })}
@@ -132,9 +134,9 @@ export default function VisitPage() {
 
             {/* Interactive First-Time Guest FAQ Accordion */}
             {visit.faqs && visit.faqs.length > 0 && (
-              <div className="space-y-3">
-                <h2 className="font-heading text-2xl font-bold">Common Questions</h2>
-                <div className="space-y-2">
+              <div className="space-y-2.5 sm:space-y-3">
+                <h2 className="font-heading text-xl sm:text-2xl font-bold">Common Questions</h2>
+                <div className="space-y-1.5 sm:space-y-2">
                   {visit.faqs.map((faq, idx) => {
                     const isOpen = openFaq === idx;
                     return (
@@ -143,7 +145,7 @@ export default function VisitPage() {
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setOpenFaq(isOpen ? null : idx)}
-                          className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 font-semibold text-sm hover:bg-[var(--church-secondary)]/40 transition-colors"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 text-left flex items-center justify-between gap-3 font-semibold text-xs sm:text-sm hover:bg-[var(--church-secondary)]/40 transition-colors"
                         >
                           <span>{faq.question}</span>
                           <ChevronDown
@@ -154,7 +156,7 @@ export default function VisitPage() {
                           />
                         </button>
                         {isOpen && (
-                          <div className="px-4 pb-3.5 text-xs sm:text-sm text-[var(--church-muted)] leading-relaxed border-t border-[var(--church-border)] pt-2.5">
+                          <div className="px-3.5 sm:px-4 pb-3 text-xs sm:text-sm text-[var(--church-muted)] leading-relaxed border-t border-[var(--church-border)] pt-2">
                             {faq.answer}
                           </div>
                         )}

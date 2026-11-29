@@ -67,23 +67,23 @@ export function GallerySection({
       return "col-span-1 md:col-span-2 row-span-1";
     }
     if (total === 4) {
-      if (idx === 0) return "col-span-2 row-span-2";
-      if (idx === 1) return "col-span-2 row-span-1";
-      return "col-span-1 row-span-1";
+      if (idx === 0) return "md:col-span-2 md:row-span-2";
+      if (idx === 1) return "md:col-span-2 md:row-span-1";
+      return "md:col-span-1 md:row-span-1";
     }
     if (total === 5) {
-      if (idx === 0) return "col-span-2 row-span-2";
-      return "col-span-1 row-span-1";
+      if (idx === 0) return "md:col-span-2 md:row-span-2";
+      return "md:col-span-1 md:row-span-1";
     }
     if (total === 6) {
-      if (idx === 0) return "col-span-2 row-span-2";
-      if (idx === 1 || idx === 2) return "col-span-1 row-span-1";
-      return "col-span-2 row-span-1";
+      if (idx === 0) return "md:col-span-2 md:row-span-2";
+      if (idx === 1 || idx === 2) return "md:col-span-1 md:row-span-1";
+      return "md:col-span-2 md:row-span-1";
     }
     // 7-8+ items: 4+1+1+2 = 8 (top 2 rows), then 4 x 1-col images on row 3!
-    if (idx === 0) return "col-span-2 row-span-2";
-    if (idx === 3) return "col-span-2 row-span-1";
-    return "col-span-1 row-span-1";
+    if (idx === 0) return "md:col-span-2 md:row-span-2";
+    if (idx === 3) return "md:col-span-2 md:row-span-1";
+    return "md:col-span-1 md:row-span-1";
   };
 
   return (
@@ -139,12 +139,12 @@ export function GallerySection({
         </div>
         </div>
 
-        {/* Asymmetric Bento Mosaic Grid with Hover Caption Reveal */}
+        {/* Clean 3-col Mobile Photo Grid + Desktop Asymmetric Bento Mosaic */}
         <div
           className={
             config.variant === "carousel-strip"
               ? "no-scrollbar flex gap-3.5 overflow-x-auto pb-2 snap-x"
-              : "grid grid-cols-2 md:grid-cols-4 auto-rows-[150px] sm:auto-rows-[170px] gap-3"
+              : "grid grid-cols-3 md:grid-cols-4 auto-rows-[108px] sm:auto-rows-[150px] md:auto-rows-[170px] gap-1.5 sm:gap-3"
           }
         >
           {items.map((item, idx) => (
@@ -152,7 +152,8 @@ export function GallerySection({
               key={item.id}
               type="button"
               onClick={() => openLightbox(idx)}
-              className={`group relative overflow-hidden rounded-[var(--church-radius)] border border-[var(--church-border)] bg-black text-left focus-visible:outline-2 ${getBentoSpan(
+              aria-label={item.title}
+              className={`group relative overflow-hidden rounded-md sm:rounded-[var(--church-radius)] border border-[var(--church-border)] bg-black text-left focus-visible:outline-2 ${getBentoSpan(
                 idx,
                 items.length
               )}`}
@@ -172,28 +173,28 @@ export function GallerySection({
                 />
               )}
 
-              {/* Subtle resting scrim + animated hover overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70 group-hover:opacity-95 transition-opacity duration-300" />
+              {/* Hover overlay on tablet/desktop only; photos stay unobstructed on mobile */}
+              <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
               {item.album && (
-                <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-white">
+                <span className="hidden sm:inline-block absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   {item.album}
                 </span>
               )}
 
               <span
                 aria-hidden="true"
-                className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/20 backdrop-blur text-white flex items-center justify-center opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200"
+                className="hidden sm:flex absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/20 backdrop-blur text-white items-center justify-center opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200"
               >
                 <Expand className="w-3.5 h-3.5" />
               </span>
 
-              <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 text-white translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
+              <div className="hidden sm:block absolute bottom-0 inset-x-0 p-3 sm:p-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 <p className="font-heading font-bold text-sm sm:text-base leading-tight truncate">
                   {item.title}
                 </p>
                 {item.caption && (
-                  <p className="text-[11px] sm:text-xs text-white/75 truncate mt-0.5 opacity-85 group-hover:opacity-100">
+                  <p className="text-[11px] sm:text-xs text-white/75 truncate mt-0.5">
                     {item.caption}
                   </p>
                 )}

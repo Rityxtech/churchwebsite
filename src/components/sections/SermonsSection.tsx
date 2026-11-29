@@ -184,7 +184,7 @@ export function SermonsSection({
             })()}
 
             {/* Right Compact Playlist of Videos, Audios & Written Messages */}
-            <div className="lg:col-span-6 flex flex-col gap-3">
+            <div className="lg:col-span-6 flex flex-col gap-2.5 sm:gap-3">
               {rest.map((sermon) => {
                 const kind = getMediaKind(sermon);
                 const ytId = getYoutubeId(sermon.videoUrl);
@@ -196,9 +196,9 @@ export function SermonsSection({
                   <article
                     key={sermon.id}
                     onClick={() => openMediaModal(sermon)}
-                    className="group cursor-pointer church-card p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5 hover:border-[var(--church-accent)] transition-all"
+                    className="group cursor-pointer church-card overflow-hidden p-0 sm:p-3.5 flex flex-row items-stretch sm:items-center gap-0 sm:gap-3.5 hover:border-[var(--church-accent)] transition-all"
                   >
-                    <div className="relative w-full sm:w-36 aspect-video rounded-md overflow-hidden bg-[var(--church-primary)]/10 shrink-0">
+                    <div className="relative w-28 sm:w-36 sm:aspect-video sm:rounded-md overflow-hidden bg-[var(--church-primary)]/10 shrink-0">
                       {thumb && (
                         <img
                           src={thumb}
@@ -206,7 +206,7 @@ export function SermonsSection({
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       )}
-                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                      <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
                         {kind === "video" && (
                           <span className="w-8 h-8 rounded-full bg-white/90 text-[var(--church-primary)] flex items-center justify-center shadow group-hover:bg-[var(--church-accent)] group-hover:text-white transition-colors">
                             <Play className="w-4 h-4 ml-0.5 fill-current" aria-hidden="true" />
@@ -218,29 +218,50 @@ export function SermonsSection({
                           </span>
                         )}
                       </div>
+                      <span className="sm:hidden absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-bold uppercase tracking-wider">
+                        {kind === "video" ? "Video" : kind === "audio" ? "Audio" : "Message"}
+                      </span>
                     </div>
 
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
-                        <span
-                          className={`px-2 py-0.5 rounded ${
-                            kind === "video"
-                              ? "bg-[var(--church-primary)]/10 text-[var(--church-primary)]"
-                              : kind === "audio"
-                                ? "bg-[var(--church-accent)]/15 text-[var(--church-accent)]"
-                                : "bg-[var(--church-secondary)] text-[var(--church-muted)]"
-                          }`}
-                        >
-                          {kind === "video" ? "Video" : kind === "audio" ? "Audio" : "Message"}
-                        </span>
-                        <span className="text-[var(--church-muted)]">{sermon.preacher}</span>
+                    <div className="p-2.5 sm:p-0 min-w-0 flex-1 flex flex-col justify-between gap-1">
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+                          <span
+                            className={`hidden sm:inline-block px-2 py-0.5 rounded ${
+                              kind === "video"
+                                ? "bg-[var(--church-primary)]/10 text-[var(--church-primary)]"
+                                : kind === "audio"
+                                  ? "bg-[var(--church-accent)]/15 text-[var(--church-accent)]"
+                                  : "bg-[var(--church-secondary)] text-[var(--church-muted)]"
+                            }`}
+                          >
+                            {kind === "video" ? "Video" : kind === "audio" ? "Audio" : "Message"}
+                          </span>
+                          <span className="text-[var(--church-accent)] sm:text-[var(--church-muted)] truncate">
+                            {sermon.preacher}
+                          </span>
+                        </div>
+                        <h3 className="font-heading text-sm sm:text-base font-bold leading-snug line-clamp-2 group-hover:text-[var(--church-primary)]">
+                          {sermon.title}
+                        </h3>
+                        <p className="text-[11px] sm:text-xs text-[var(--church-muted)] truncate sm:whitespace-normal sm:line-clamp-2 sm:leading-relaxed">
+                          {sermon.description}
+                        </p>
                       </div>
-                      <h3 className="font-heading text-base font-bold leading-snug line-clamp-2 group-hover:text-[var(--church-primary)]">
-                        {sermon.title}
-                      </h3>
-                      <p className="text-xs text-[var(--church-muted)] line-clamp-2 leading-relaxed">
-                        {sermon.description}
-                      </p>
+
+                      <div className="sm:hidden pt-1 border-t border-[var(--church-border)] flex items-center justify-between text-[10px] text-[var(--church-muted)]">
+                        <span>
+                          {new Date(sermon.preachedAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            timeZone: "UTC",
+                          })}
+                        </span>
+                        <span className="font-semibold text-[var(--church-primary)]">
+                          {kind === "video" ? "Watch →" : kind === "audio" ? "Listen →" : "Read →"}
+                        </span>
+                      </div>
                     </div>
                   </article>
                 );
@@ -250,57 +271,84 @@ export function SermonsSection({
         )}
       </div>
 
-      {/* Native In-Page Media Player / Reader Modal */}
+      {/* Fullscreen Media Player / Reader Window (matches Gallery Lightbox) */}
       <dialog
         ref={modalRef}
         aria-label={selected?.title || "Sermon Player"}
         onClick={(e) => {
           if (e.target === modalRef.current) closeModal();
         }}
-        className="m-auto w-[min(46rem,94dvw)] max-h-[90dvh] rounded-[var(--church-radius)] bg-[var(--church-surface)] text-[var(--church-fg)] p-0 shadow-2xl backdrop:bg-black/70 overflow-hidden"
+        className="m-0 p-0 w-dvw max-w-none h-dvh max-h-none bg-black text-white border-0 overflow-hidden"
       >
         {selected && (
-          <div className="flex flex-col max-h-[90dvh]">
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--church-border)] shrink-0">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[var(--church-accent)] uppercase">
-                  {selected.preacher}
-                </p>
-                <h3 className="font-heading text-base sm:text-lg font-bold truncate">{selected.title}</h3>
-              </div>
+          <div className="flex flex-col h-dvh w-full">
+            {/* Top Bar: Close Button */}
+            <div className="flex items-center justify-end px-4 sm:px-6 py-3 shrink-0">
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Close player"
-                className="w-8 h-8 rounded-md border border-[var(--church-border)] inline-flex items-center justify-center shrink-0"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center shrink-0 transition-colors"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="p-3.5 space-y-2.5 overflow-y-auto">
-              {selected.videoUrl && (
-                <div className="aspect-video max-h-[55dvh] w-full rounded-md overflow-hidden bg-black">
-                  {getYoutubeId(selected.videoUrl) ? (
-                    <iframe
-                      src={`https://www.youtube.com/embed/${getYoutubeId(selected.videoUrl)}`}
-                      title={selected.title}
-                      allowFullScreen
-                      className="w-full h-full border-0"
-                    />
-                  ) : (
-                    <video src={selected.videoUrl} controls autoPlay className="w-full h-full" />
-                  )}
-                </div>
-              )}
+            {/* Center Media Stage */}
+            <div className="flex-1 min-h-0 flex items-center justify-center px-3 sm:px-6 pb-4">
+              <div className="w-full max-w-4xl mx-auto space-y-3">
+                {selected.videoUrl && (
+                  <div className="aspect-video w-full rounded-lg overflow-hidden bg-black shadow-2xl">
+                    {getYoutubeId(selected.videoUrl) ? (
+                      <iframe
+                        src={`https://www.youtube.com/embed/${getYoutubeId(selected.videoUrl)}`}
+                        title={selected.title}
+                        allowFullScreen
+                        className="w-full h-full border-0"
+                      />
+                    ) : (
+                      <video src={selected.videoUrl} controls autoPlay className="w-full h-full" />
+                    )}
+                  </div>
+                )}
 
-              {selected.audioUrl && (
-                <audio src={selected.audioUrl} controls autoPlay className="w-full" />
-              )}
+                {selected.audioUrl && (
+                  <div className="space-y-3 rounded-xl bg-white/5 border border-white/10 p-4">
+                    {!selected.videoUrl && selected.thumbnailUrl && (
+                      <img
+                        src={selected.thumbnailUrl}
+                        alt={selected.title}
+                        className="w-full max-h-[42dvh] object-cover rounded-lg"
+                      />
+                    )}
+                    <audio src={selected.audioUrl} controls autoPlay className="w-full" />
+                  </div>
+                )}
 
-              <p className="text-sm text-[var(--church-muted)] leading-relaxed">
-                {selected.description}
-              </p>
+                {!selected.videoUrl && !selected.audioUrl && selected.thumbnailUrl && (
+                  <img
+                    src={selected.thumbnailUrl}
+                    alt={selected.title}
+                    className="w-full max-h-[48dvh] object-cover rounded-lg shadow-2xl"
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Bottom Details & Message Panel */}
+            <div className="px-4 sm:px-6 py-4 border-t border-white/10 bg-[#0d1117] max-h-[40dvh] overflow-y-auto shrink-0">
+              <div className="max-w-4xl mx-auto space-y-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--church-accent)] truncate">
+                  {selected.preacher}
+                  {selected.series ? ` • ${selected.series}` : ""}
+                </p>
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-white leading-snug">
+                  {selected.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-white/80 leading-relaxed whitespace-pre-line">
+                  {selected.description}
+                </p>
+              </div>
             </div>
           </div>
         )}

@@ -273,10 +273,10 @@ export function FullGalleryExplorer({
           ) : (
             <>
               <div
-                className={`grid gap-3 sm:gap-4 ${
+                className={`grid gap-1.5 sm:gap-4 ${
                   density === "compact"
-                    ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
-                    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                    ? "grid-cols-3 lg:grid-cols-4"
+                    : "grid-cols-2 lg:grid-cols-3"
                 }`}
               >
                 {paginatedItems.map((item, idx) => (
@@ -284,7 +284,8 @@ export function FullGalleryExplorer({
                     key={item.id}
                     type="button"
                     onClick={() => openLightbox(idx)}
-                    className="group relative aspect-[4/3] rounded-[var(--church-radius)] overflow-hidden bg-[var(--church-secondary)] text-left shadow-sm hover:shadow-xl transition-all duration-300 border border-[var(--church-border)] focus-visible:ring-2 focus-visible:ring-[var(--church-accent)]"
+                    aria-label={item.title}
+                    className="group relative aspect-square sm:aspect-[4/3] rounded-md sm:rounded-[var(--church-radius)] overflow-hidden bg-[var(--church-secondary)] text-left shadow-sm hover:shadow-xl transition-all duration-300 border border-[var(--church-border)] focus-visible:ring-2 focus-visible:ring-[var(--church-accent)]"
                   >
                     {item.mediaType === "video" ? (
                       <video
@@ -303,16 +304,17 @@ export function FullGalleryExplorer({
                       />
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
+                    {/* Clean hover overlay on tablet/desktop only; photos stay unobstructed on mobile */}
+                    <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
-                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                    <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex items-center gap-1.5">
                       {item.album && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-white">
+                        <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                           {item.album}
                         </span>
                       )}
                       {item.mediaType === "video" && (
-                        <span className="w-6 h-6 rounded-full bg-[var(--church-accent)] text-white inline-flex items-center justify-center shadow">
+                        <span className="w-6 h-6 rounded-full bg-black/65 backdrop-blur text-white inline-flex items-center justify-center shadow">
                           <Play className="w-3 h-3 fill-current" aria-hidden="true" />
                         </span>
                       )}
@@ -320,12 +322,12 @@ export function FullGalleryExplorer({
 
                     <span
                       aria-hidden="true"
-                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/20 backdrop-blur text-white flex items-center justify-center opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200"
+                      className="hidden sm:flex absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/20 backdrop-blur text-white items-center justify-center opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200"
                     >
                       <Expand className="w-3.5 h-3.5" />
                     </span>
 
-                    <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 text-white">
+                    <div className="hidden sm:block absolute bottom-0 inset-x-0 p-3 sm:p-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                       <p className="font-heading font-bold text-sm sm:text-base leading-tight truncate">
                         {item.title}
                       </p>

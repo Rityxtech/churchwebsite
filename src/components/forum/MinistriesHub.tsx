@@ -517,7 +517,7 @@ export function MinistriesHub({
                   return (
                     <div
                       key={topic.id}
-                      className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3.5 hover:bg-[var(--church-secondary)]/35 transition-colors"
+                      className="p-2.5 sm:p-4 flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3.5 hover:bg-[var(--church-secondary)]/35 transition-colors"
                     >
                       {/* Desktop Left Upvote / Amen Counter */}
                       <button
@@ -537,37 +537,39 @@ export function MinistriesHub({
                       {/* Center Thread Details */}
                       <Link
                         href={`/ministries/${topic.groupSlug || "faith-prayer-and-bible"}/${topic.slug}`}
-                        className="flex-1 min-w-0 space-y-1.5"
+                        className="flex-1 min-w-0 space-y-1 sm:space-y-1.5"
                       >
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
+                        <div className="flex items-center gap-1.5 text-[10px] sm:text-xs overflow-x-auto no-scrollbar whitespace-nowrap">
                           {topic.isPinned && (
-                            <span className="inline-flex items-center gap-0.5 text-[var(--church-accent)] font-bold uppercase">
-                              <Pin className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" /> Pinned
+                            <span className="inline-flex items-center gap-0.5 text-[var(--church-accent)] font-bold uppercase shrink-0">
+                              <Pin className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+                              <span className="hidden sm:inline">Pinned</span>
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded-full bg-[var(--church-secondary)] text-[var(--church-primary)] font-semibold">
+                          <span className="px-2 py-0.5 rounded-full bg-[var(--church-secondary)] text-[var(--church-primary)] font-semibold truncate max-w-[165px] sm:max-w-none shrink-0">
                             {topic.groupName || "Community"}
                           </span>
                           {topic.topicType && (
-                            <span className="px-2 py-0.5 rounded-full border border-[var(--church-border)] text-[var(--church-muted)] font-semibold">
+                            <span className="ml-auto sm:ml-0 px-2 py-0.5 rounded-full border border-[var(--church-border)] text-[var(--church-muted)] font-semibold shrink-0">
                               {topic.topicType}
                             </span>
                           )}
                           {topic.isSolved && (
-                            <span className="inline-flex items-center gap-0.5 text-emerald-700 font-bold">
-                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Answered
+                            <span className="hidden sm:inline-flex items-center gap-0.5 text-emerald-700 font-bold shrink-0">
+                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Answered</span>
                             </span>
                           )}
                         </div>
 
-                        <h2 className="font-heading text-base sm:text-[1.15rem] font-bold leading-snug line-clamp-2 hover:text-[var(--church-primary)]">
+                        <h2 className="font-heading text-[15px] sm:text-[1.15rem] font-bold leading-snug line-clamp-2 hover:text-[var(--church-primary)]">
                           {topic.title}
                         </h2>
-                        <p className="text-xs sm:text-sm text-[var(--church-muted)] line-clamp-2 leading-relaxed">
+                        <p className="text-[11px] sm:text-sm text-[var(--church-muted)] truncate sm:whitespace-normal sm:line-clamp-2 sm:leading-relaxed">
                           {topic.body}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--church-muted)] pt-0.5">
+                        <div className="hidden sm:flex flex-wrap items-center gap-2 text-xs text-[var(--church-muted)] pt-0.5">
                           <span className="inline-flex items-center gap-1.5 font-medium text-[var(--church-fg)]">
                             {topic.authorName}
                             <RoleBadge role={topic.authorRole} />
@@ -582,36 +584,28 @@ export function MinistriesHub({
                         </div>
                       </Link>
 
-                      {/* Mobile Interactive Engagement Bar */}
-                      <div className="flex sm:hidden items-center justify-between gap-2 pt-2 border-t border-[var(--church-border)]/70 text-xs text-[var(--church-muted)]">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={(e) => toggleUpvote(topic.id, e)}
-                            aria-label={`Upvote ${topic.title}`}
-                            className={`px-2.5 py-1 rounded-full border inline-flex items-center gap-1 font-semibold transition-colors ${
-                              isUpvoted
-                                ? "bg-[var(--church-accent)] text-white border-[var(--church-accent)]"
-                                : "bg-[var(--church-surface)] border-[var(--church-border)] text-[var(--church-fg)]"
-                            }`}
-                          >
-                            <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>{score}</span>
-                          </button>
-                          <span className="inline-flex items-center gap-1 font-semibold bg-[var(--church-secondary)]/70 text-[var(--church-fg)] px-2.5 py-1 rounded-full">
-                            <MessageSquare className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />
-                            {topic.replyCount}
+                      {/* Mobile Compact Single-Row Footer: Author/Date + Upvote/Replies */}
+                      <div className="flex sm:hidden items-center justify-between gap-2 pt-0.5 text-[11px] text-[var(--church-muted)]">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-medium text-[var(--church-fg)] truncate">
+                            {topic.authorName}
                           </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                            {topic.viewCount}
+                          <RoleBadge role={topic.authorRole} />
+                          <span>•</span>
+                          <span className="whitespace-nowrap shrink-0">
+                            {new Date(topic.createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })}
                           </span>
                         </div>
+
                         <Link
                           href={`/ministries/${topic.groupSlug || "faith-prayer-and-bible"}/${topic.slug}`}
-                          className="font-semibold text-[var(--church-primary)]"
+                          className="inline-flex items-center gap-1 font-semibold bg-[var(--church-secondary)]/70 text-[var(--church-fg)] px-2 py-0.5 rounded-full shrink-0"
                         >
-                          Read →
+                          <MessageSquare className="w-3 h-3 text-[var(--church-accent)]" aria-hidden="true" />
+                          {topic.replyCount}
                         </Link>
                       </div>
 

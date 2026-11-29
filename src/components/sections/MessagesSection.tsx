@@ -420,19 +420,19 @@ export function MessagesSection({
         )}
       </div>
 
-      {/* Distraction-Free In-Page Reader Modal */}
+      {/* Fullscreen Distraction-Free Reader Window */}
       <dialog
         ref={modalRef}
         aria-label={selected?.title || "Message Reader"}
         onClick={(e) => {
           if (e.target === modalRef.current) closeReader();
         }}
-        className="m-auto w-[min(40rem,92dvw)] rounded-[var(--church-radius)] bg-[var(--church-surface)] text-[var(--church-fg)] p-0 shadow-2xl backdrop:bg-black/65"
+        className="m-0 p-0 w-dvw max-w-none h-dvh max-h-none bg-[var(--church-surface)] text-[var(--church-fg)] border-0 overflow-hidden"
       >
         {selected && (
-          <div className="p-6 space-y-4">
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--church-border)] pb-3">
-              <div>
+          <div className="flex flex-col h-dvh w-full">
+            <div className="flex items-start justify-between gap-4 px-4 sm:px-8 py-4 border-b border-[var(--church-border)] shrink-0">
+              <div className="min-w-0 max-w-3xl">
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--church-accent)]">
                   {CATEGORY_META[selected.category].label} • {selected.author}
                   {formatMessageDate(selected.createdAt)
@@ -447,14 +447,26 @@ export function MessagesSection({
                 type="button"
                 onClick={closeReader}
                 aria-label="Close message"
-                className="w-8 h-8 rounded-md border border-[var(--church-border)] inline-flex items-center justify-center shrink-0"
+                className="w-10 h-10 rounded-full border border-[var(--church-border)] hover:bg-[var(--church-secondary)] inline-flex items-center justify-center shrink-0 transition-colors"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-sm sm:text-base text-[var(--church-fg)]/90 leading-relaxed whitespace-pre-line">
-              {selected.body}
-            </p>
+
+            <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
+              <div className="max-w-3xl mx-auto space-y-5">
+                {selected.coverImage && (
+                  <img
+                    src={selected.coverImage}
+                    alt={selected.title}
+                    className="w-full max-h-[38dvh] object-cover rounded-[var(--church-radius)]"
+                  />
+                )}
+                <p className="text-sm sm:text-base text-[var(--church-fg)]/90 leading-relaxed whitespace-pre-line">
+                  {selected.body}
+                </p>
+              </div>
+            </div>
           </div>
         )}
       </dialog>
