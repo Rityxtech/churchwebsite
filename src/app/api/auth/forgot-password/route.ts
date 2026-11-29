@@ -3,7 +3,9 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, hasDatabaseConfigured } from "@/db";
 import { users } from "@/db/schema";
-import { createPasswordResetToken } from "@/lib/auth";
+import { createPasswordResetOtpChallenge } from "@/lib/auth";
+
+export const OTP_CHALLENGE_COOKIE = "church_pw_otp_challenge";
 
 const ForgotSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -21,7 +23,8 @@ export async function POST(request: NextRequest) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
-    let devResetUrl: string | undefined;
+    let challengeToken: string | undefined;
+    let devOtp: string | undefined;
 
     if (hasDatabaseConfigured()) {
       const db = getDb();
@@ -37,28 +40,40 @@ export async function POST(request: NextRequest) {
         .limit(1);
 
       if (user && user.isActive) {
-        const token = await createPasswordResetToken({
+        const created = await createPasswordResetOtpChallenge({
           userId: user.id,
           email: user.email,
           pwHashPrefix: user.passwordHash.slice(0, 12),
         });
-        const resetPath = `/ministries/reset-password?token=${encodeURIComponent(token)}`;
+        challengeToken = created.challengeToken;
         if (process.env.NODE_ENV !== "production") {
-          devResetUrl = resetPath;
+          devOtp = created.otp;
         }
       }
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       message:
-        "If an account exists for that email address, password reset instructions have been prepared.",
-      ...(devResetUrl ? { devResetUrl } : {}),
+        "If an account exists for that email address, a 6-digit verification code has been sent.",
+      ...(devOtp ? { devOtp } : {}),
     });
+
+    if (challengeToken) {
+      response.cookies.set(OTP_CHALLENGE_COOKIE, challengeToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 15,
+      });
+    }
+
+    return response;
   } catch (err) {
     console.error("Forgot password error:", err);
     return NextResponse.json(
-      { error: "Unable to process password reset request right now." },
+      { error: "Unable to send verification code right now." },
       { status: 500 }
     );
   }

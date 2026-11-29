@@ -59,12 +59,12 @@ function ResetPasswordForm() {
       heroSubtitle="Update your credentials and return to your ministries, life groups, and fellowship threads."
       footer={
         <p>
-          Need a fresh reset link?{" "}
+          Need a fresh verification code?{" "}
           <Link
             href="/ministries/forgot-password"
             className="font-semibold text-[var(--church-fg)] underline underline-offset-4 hover:text-[var(--church-primary)]"
           >
-            Request another link
+            Request another code
           </Link>
         </p>
       }
@@ -74,14 +74,14 @@ function ResetPasswordForm() {
           <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-800 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              Your password reset link is missing or incomplete. Please request a new reset link.
+              Your verification session is missing or expired. Please request a new code.
             </span>
           </div>
           <Link
             href="/ministries/forgot-password"
             className="church-btn-primary w-full h-11 rounded-xl text-xs font-bold tracking-[0.12em] uppercase gap-2"
           >
-            Request Reset Link
+            Request Verification Code
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>

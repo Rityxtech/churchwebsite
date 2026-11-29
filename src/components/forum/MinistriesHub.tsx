@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   MessageSquare,
   Search,
@@ -24,6 +24,7 @@ import type { SessionPayload } from "@/lib/auth";
 import type { ForumGroupRecord, ForumTopicRecord } from "@/lib/forum";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { Pagination } from "@/components/ui/Pagination";
+import { GroupPicker, LAST_GROUP_STORAGE_KEY } from "@/components/forum/GroupPicker";
 
 type SortMode = "latest" | "top" | "unanswered";
 type TypeFilter = "All" | "Question" | "Discussion" | "Prayer" | "Testimony";
@@ -67,6 +68,33 @@ export function MinistriesHub({
   const [currentPage, setCurrentPage] = useState(1);
   const [upvotedIds, setUpvotedIds] = useState<number[]>([]);
   const PAGE_SIZE = 10;
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(LAST_GROUP_STORAGE_KEY);
+      if (!saved || saved === "all") return;
+      const parsed = Number(saved);
+      if (Number.isFinite(parsed) && groups.some((g) => g.id === parsed)) {
+        setSelectedGroupId(parsed);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [groups]);
+
+  const handleSelectGroup = (id: number | "all") => {
+    setSelectedGroupId(id);
+    setCurrentPage(1);
+    try {
+      if (id === "all") {
+        window.localStorage.removeItem(LAST_GROUP_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(LAST_GROUP_STORAGE_KEY, String(id));
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  };
 
   const createGroupRef = useRef<HTMLDialogElement>(null);
   const newTopicRef = useRef<HTMLDialogElement>(null);
@@ -199,7 +227,7 @@ export function MinistriesHub({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 shrink-0">
             {session ? (
               <>
                 <div className="px-3 py-1.5 rounded-full bg-[var(--church-secondary)] text-xs flex items-center gap-2">
@@ -240,7 +268,7 @@ export function MinistriesHub({
                 </button>
               </>
             ) : (
-              <>
+              <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                 <Link
                   href="/ministries/login"
                   className="church-btn-outline church-btn-sm"
@@ -255,26 +283,26 @@ export function MinistriesHub({
                   <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                   Register Free
                 </Link>
-              </>
+              </div>
             )}
           </div>
         </div>
       </section>
 
       {/* Real Discourse / Nairaland / Reddit-Style Scalable Forum Layout */}
-      <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left 3 Cols: Compact Categories / Groups Directory */}
-          <aside className="lg:col-span-3 space-y-4">
+      <section className="py-4 md:py-6 px-4 md:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          {/* Left 3 Cols (Desktop Only): Categories / Groups Directory */}
+          <aside className="hidden lg:block lg:col-span-3 space-y-4">
             <div className="church-card p-3.5 space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--church-muted)] px-2">
-                Categories & Groups
+                Categories &amp; Groups
               </p>
 
               <nav aria-label="Forum categories" className="space-y-1">
                 <button
                   type="button"
-                  onClick={() => setSelectedGroupId("all")}
+                  onClick={() => handleSelectGroup("all")}
                   className={`w-full text-left px-2.5 py-2 rounded-md text-sm font-semibold flex items-center justify-between transition-colors ${
                     selectedGroupId === "all"
                       ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
@@ -289,7 +317,7 @@ export function MinistriesHub({
                   <div key={g.id} className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setSelectedGroupId(g.id)}
+                      onClick={() => handleSelectGroup(g.id)}
                       className={`flex-1 text-left px-2.5 py-2 rounded-md text-sm font-medium flex items-center justify-between gap-2 transition-colors min-w-0 ${
                         selectedGroupId === g.id
                           ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] font-semibold"
@@ -320,33 +348,122 @@ export function MinistriesHub({
           </aside>
 
           {/* Right 9 Cols: Interactive Topic Feed */}
-          <div className="lg:col-span-9 space-y-3.5">
-            {/* Search + Type Filter + Sort Bar */}
-            <div className="church-card p-3 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="relative flex-1 min-w-[220px]">
-                <Search
-                  className="w-4 h-4 text-[var(--church-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search questions, topics, or authors..."
-                  aria-label="Search forum topics"
-                  className="church-input !min-h-[38px] !py-1.5 !pl-9 text-sm"
-                />
+          <div className="lg:col-span-9 space-y-3">
+            {/* Unified Search + Searchable Group Dropdown + Type Filter + Sort Bar */}
+            <div className="church-card p-3 space-y-2.5">
+              {/* Row 1: Full-width Searchbox with Embedded Mobile Sort */}
+              <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+                <div className="relative flex-1 min-w-0">
+                  <Search
+                    className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="Search topics..."
+                    aria-label="Search forum topics"
+                    className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                      query ? "pr-8" : "pr-2"
+                    }`}
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery("");
+                        setCurrentPage(1);
+                      }}
+                      aria-label="Clear search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0 lg:hidden">
+                  <CustomSelect
+                    id="forum-mobile-sort"
+                    value={sortBy}
+                    onChange={(val) => {
+                      setSortBy(val as SortMode);
+                      setCurrentPage(1);
+                    }}
+                    options={[
+                      { value: "latest", label: "Latest" },
+                      { value: "top", label: "Top" },
+                      { value: "unanswered", label: "Unanswered" },
+                    ]}
+                    className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+                  />
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 max-w-full">
-                <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[var(--church-secondary)]/70 overflow-x-auto no-scrollbar max-w-full">
+              {/* Row 2 (Mobile): Searchable Group Dropdown + Topic Type Filter */}
+              <div className="lg:hidden space-y-2">
+                <div className="grid grid-cols-12 gap-2 items-center">
+                  <div className="col-span-7 min-w-0">
+                    <GroupPicker
+                      groups={groups}
+                      selectedGroupId={selectedGroupId}
+                      totalTopicsCount={recentTopics.length}
+                      onSelectGroup={handleSelectGroup}
+                    />
+                  </div>
+                  <div className="col-span-5 min-w-0">
+                    <CustomSelect
+                      id="forum-mobile-type"
+                      value={typeFilter}
+                      onChange={(val) => {
+                        setTypeFilter(val as TypeFilter);
+                        setCurrentPage(1);
+                      }}
+                      options={[
+                        { value: "All", label: "All Types" },
+                        { value: "Question", label: "Question" },
+                        { value: "Discussion", label: "Discussion" },
+                        { value: "Prayer", label: "Prayer" },
+                        { value: "Testimony", label: "Testimony" },
+                      ]}
+                      className="!min-h-[40px] !py-1.5 text-xs font-semibold"
+                    />
+                  </div>
+                </div>
+                {selectedGroupId !== "all" && (() => {
+                  const activeGroup = groups.find((g) => g.id === selectedGroupId);
+                  if (!activeGroup) return null;
+                  return (
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--church-secondary)]/60 text-xs">
+                      <span className="font-semibold truncate">{activeGroup.name}</span>
+                      <Link
+                        href={`/ministries/${activeGroup.slug}`}
+                        className="font-semibold text-[var(--church-accent)] hover:underline whitespace-nowrap shrink-0"
+                      >
+                        Open Group &amp; Rules →
+                      </Link>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Desktop Row 2: Type Filter Pills + Desktop Sort Buttons */}
+              <div className="hidden lg:flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center justify-start gap-1 p-1 rounded-full bg-[var(--church-secondary)]/70">
                   {(["All", "Question", "Discussion", "Prayer", "Testimony"] as const).map(
                     (t) => (
                       <button
                         key={t}
                         type="button"
-                        onClick={() => setTypeFilter(t)}
-                        className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                        onClick={() => {
+                          setTypeFilter(t);
+                          setCurrentPage(1);
+                        }}
+                        className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                           typeFilter === t
                             ? "bg-[var(--church-surface)] text-[var(--church-primary)] shadow-xs"
                             : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
@@ -358,10 +475,13 @@ export function MinistriesHub({
                   )}
                 </div>
 
-                <div className="inline-flex items-center gap-1 sm:border-l border-[var(--church-border)] sm:pl-2">
+                <div className="hidden lg:inline-flex items-center gap-1 border-l border-[var(--church-border)] pl-2">
                   <button
                     type="button"
-                    onClick={() => setSortBy("latest")}
+                    onClick={() => {
+                      setSortBy("latest");
+                      setCurrentPage(1);
+                    }}
                     className={`px-2.5 py-1 rounded text-xs font-semibold inline-flex items-center gap-1 ${
                       sortBy === "latest" ? "text-[var(--church-primary)] bg-[var(--church-secondary)]" : "text-[var(--church-muted)]"
                     }`}
@@ -370,7 +490,10 @@ export function MinistriesHub({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSortBy("top")}
+                    onClick={() => {
+                      setSortBy("top");
+                      setCurrentPage(1);
+                    }}
                     className={`px-2.5 py-1 rounded text-xs font-semibold inline-flex items-center gap-1 ${
                       sortBy === "top" ? "text-[var(--church-primary)] bg-[var(--church-secondary)]" : "text-[var(--church-muted)]"
                     }`}
@@ -379,7 +502,10 @@ export function MinistriesHub({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSortBy("unanswered")}
+                    onClick={() => {
+                      setSortBy("unanswered");
+                      setCurrentPage(1);
+                    }}
                     className={`px-2.5 py-1 rounded text-xs font-semibold inline-flex items-center gap-1 ${
                       sortBy === "unanswered" ? "text-[var(--church-primary)] bg-[var(--church-secondary)]" : "text-[var(--church-muted)]"
                     }`}
@@ -404,14 +530,14 @@ export function MinistriesHub({
                   return (
                     <div
                       key={topic.id}
-                      className="p-3.5 sm:p-4 flex items-start gap-3.5 hover:bg-[var(--church-secondary)]/35 transition-colors"
+                      className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3.5 hover:bg-[var(--church-secondary)]/35 transition-colors"
                     >
-                      {/* Left Upvote / Amen Counter */}
+                      {/* Desktop Left Upvote / Amen Counter */}
                       <button
                         type="button"
                         onClick={(e) => toggleUpvote(topic.id, e)}
                         aria-label={`Upvote ${topic.title}`}
-                        className={`w-11 py-1.5 rounded-lg border flex flex-col items-center justify-center shrink-0 transition-colors ${
+                        className={`hidden sm:flex w-11 py-1.5 rounded-lg border flex-col items-center justify-center shrink-0 transition-colors ${
                           isUpvoted
                             ? "bg-[var(--church-accent)] text-white border-[var(--church-accent)]"
                             : "bg-[var(--church-surface)] border-[var(--church-border)] hover:border-[var(--church-accent)]"
@@ -424,19 +550,19 @@ export function MinistriesHub({
                       {/* Center Thread Details */}
                       <Link
                         href={`/ministries/${topic.groupSlug || "faith-prayer-and-bible"}/${topic.slug}`}
-                        className="flex-1 min-w-0 space-y-1"
+                        className="flex-1 min-w-0 space-y-1.5"
                       >
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
                           {topic.isPinned && (
                             <span className="inline-flex items-center gap-0.5 text-[var(--church-accent)] font-bold uppercase">
-                              <Pin className="w-3.5 h-3.5" aria-hidden="true" /> Pinned
+                              <Pin className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" /> Pinned
                             </span>
                           )}
-                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--church-secondary)] text-[var(--church-primary)] font-semibold">
+                          <span className="px-2 py-0.5 rounded-full bg-[var(--church-secondary)] text-[var(--church-primary)] font-semibold">
                             {topic.groupName || "Community"}
                           </span>
                           {topic.topicType && (
-                            <span className="px-2.5 py-0.5 rounded-full border border-[var(--church-border)] text-[var(--church-muted)] font-semibold">
+                            <span className="px-2 py-0.5 rounded-full border border-[var(--church-border)] text-[var(--church-muted)] font-semibold">
                               {topic.topicType}
                             </span>
                           )}
@@ -447,14 +573,14 @@ export function MinistriesHub({
                           )}
                         </div>
 
-                        <h2 className="font-heading text-lg sm:text-[1.15rem] font-bold leading-snug hover:text-[var(--church-primary)]">
+                        <h2 className="font-heading text-base sm:text-[1.15rem] font-bold leading-snug line-clamp-2 hover:text-[var(--church-primary)]">
                           {topic.title}
                         </h2>
-                        <p className="text-sm text-[var(--church-muted)] line-clamp-1">
+                        <p className="text-xs sm:text-sm text-[var(--church-muted)] line-clamp-2 leading-relaxed">
                           {topic.body}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--church-muted)] pt-0.5">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--church-muted)] pt-0.5">
                           <span className="inline-flex items-center gap-1.5 font-medium text-[var(--church-fg)]">
                             {topic.authorName}
                             <RoleBadge role={topic.authorRole} />
@@ -469,7 +595,40 @@ export function MinistriesHub({
                         </div>
                       </Link>
 
-                      {/* Right Engagement Counters */}
+                      {/* Mobile Interactive Engagement Bar */}
+                      <div className="flex sm:hidden items-center justify-between gap-2 pt-2 border-t border-[var(--church-border)]/70 text-xs text-[var(--church-muted)]">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => toggleUpvote(topic.id, e)}
+                            aria-label={`Upvote ${topic.title}`}
+                            className={`px-2.5 py-1 rounded-full border inline-flex items-center gap-1 font-semibold transition-colors ${
+                              isUpvoted
+                                ? "bg-[var(--church-accent)] text-white border-[var(--church-accent)]"
+                                : "bg-[var(--church-surface)] border-[var(--church-border)] text-[var(--church-fg)]"
+                            }`}
+                          >
+                            <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{score}</span>
+                          </button>
+                          <span className="inline-flex items-center gap-1 font-semibold bg-[var(--church-secondary)]/70 text-[var(--church-fg)] px-2.5 py-1 rounded-full">
+                            <MessageSquare className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />
+                            {topic.replyCount}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                            {topic.viewCount}
+                          </span>
+                        </div>
+                        <Link
+                          href={`/ministries/${topic.groupSlug || "faith-prayer-and-bible"}/${topic.slug}`}
+                          className="font-semibold text-[var(--church-primary)]"
+                        >
+                          Read →
+                        </Link>
+                      </div>
+
+                      {/* Desktop Right Engagement Counters */}
                       <div className="hidden sm:flex flex-col items-end gap-1.5 shrink-0 text-xs text-[var(--church-muted)]">
                         <span className="inline-flex items-center gap-1 font-semibold text-[var(--church-fg)] bg-[var(--church-secondary)]/70 px-2.5 py-1 rounded-full">
                           <MessageSquare className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />

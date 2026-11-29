@@ -57,18 +57,28 @@ export function SermonsSection({
     <section id="sermons" className="church-section">
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Header + Media Type Filter Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div className="space-y-1">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)]">
-              Media & Teachings
+              Media &amp; Teachings
             </p>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold">{config.title}</h2>
-            {config.subtitle && (
-              <p className="text-sm text-[var(--church-muted)]">{config.subtitle}</p>
-            )}
+            <Link
+              href="/sermons"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[var(--church-primary)] hover:underline whitespace-nowrap shrink-0"
+            >
+              Full Library <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold">{config.title}</h2>
+              {config.subtitle && (
+                <p className="text-sm text-[var(--church-muted)]">{config.subtitle}</p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
             <div
               role="tablist"
               aria-label="Filter sermons by format"
@@ -99,6 +109,7 @@ export function SermonsSection({
               ))}
             </div>
           </div>
+        </div>
         </div>
 
         {/* Sleek Featured + Compact Playlist Layout */}
@@ -237,16 +248,6 @@ export function SermonsSection({
             </div>
           </div>
         )}
-
-        <div className="flex justify-end !mt-3">
-          <Link
-            href="/sermons"
-            className="church-btn-primary w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-between sm:justify-center gap-2 shadow-sm"
-          >
-            <span>Explore Full Sermon Library</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        </div>
       </div>
 
       {/* Native In-Page Media Player / Reader Modal */}

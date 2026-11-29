@@ -265,13 +265,14 @@ export interface ChurchConfig {
  */
 export const churchConfig: ChurchConfig = {
   identity: {
-    name: "Grace Covenant Chapel",
-    shortName: "Grace Covenant",
+    name: "Redeem Christian Church of GOD (R.C.C.G)",
+    shortName: "R.C.C.G",
     tagline: "Loving God. Serving People. Transforming Cities.",
-    denomination: "Non-Denominational Christian Church",
+    denomination: "Redeemed Christian Church of God",
     description:
       "A welcoming, Christ-centered community committed to biblical teaching, heartfelt worship, and practical love in our city.",
-    logoText: "GRACE COVENANT",
+    logoText: "R.C.C.G",
+    logoUrl: "/images/rccg-logo.png",
     address: "42 Kingdom Way, Victoria Island",
     cityCountry: "Lagos, Nigeria",
     phone: "+234 800 555 0199",
@@ -282,7 +283,7 @@ export const churchConfig: ChurchConfig = {
       instagram: "https://instagram.com",
       facebook: "https://facebook.com",
     },
-    copyrightName: "Grace Covenant Chapel",
+    copyrightName: "Redeem Christian Church of GOD (R.C.C.G)",
   },
   theme: {
     palette: {
@@ -392,7 +393,7 @@ export const churchConfig: ChurchConfig = {
     },
     messages: {
       title: "Pastoral Messages & Announcements",
-      subtitle: "Stay updated with church news, devotionals, and letters from our pastors.",
+      subtitle: "Devotionals, updates, and pastoral letters.",
       variant: "editorial-cards",
     },
     events: {
@@ -402,7 +403,7 @@ export const churchConfig: ChurchConfig = {
     },
     gallery: {
       title: "Church Media Gallery",
-      subtitle: "Photos and video highlights from our gatherings and outreach.",
+      subtitle: "Photos and videos from our gatherings.",
       variant: "masonry-grid",
     },
     give: {
@@ -497,7 +498,7 @@ export const churchConfig: ChurchConfig = {
     },
     prayer: {
       title: "Prayer Wall & Testimonies",
-      subtitle: "Share your prayer request or be encouraged by what God is doing.",
+      subtitle: "Share a prayer request or read testimonies.",
       testimonies: [
         {
           name: "Chinedu & Amaka O.",
@@ -671,7 +672,7 @@ export const churchConfig: ChurchConfig = {
       variant: "split-form-info",
       enabled: true,
       title: "Connect & Prayer Requests",
-      subtitle: "Have a prayer request or question? Our pastoral team would love to hear from you.",
+      subtitle: "Reach our pastoral team anytime.",
     },
   ],
 };

@@ -4,7 +4,7 @@ import { churchConfig } from "@/config/church.config";
 import { getPublishedMessages } from "@/lib/data";
 
 export default async function MessagesPage() {
-  const messages = await getPublishedMessages(50);
+  const messages = await getPublishedMessages(500);
   const page = churchConfig.pages.messages;
 
   return (
@@ -17,7 +17,7 @@ export default async function MessagesPage() {
           enabled: true,
           title: page.title,
           subtitle: page.subtitle,
-          maxItems: 50,
+          maxItems: 500,
         }}
         messages={messages}
       />

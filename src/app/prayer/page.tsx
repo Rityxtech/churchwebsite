@@ -6,10 +6,10 @@ import {
   HeartHandshake,
   Search,
   Heart,
-  Sparkles,
   Clock,
   CheckCircle2,
   Send,
+  X,
 } from "lucide-react";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { CustomSelect } from "@/components/ui/CustomSelect";
@@ -48,6 +48,7 @@ export default function PrayerPage() {
 
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<(typeof FILTER_TABS)[number]>("All");
+  const [mobileView, setMobileView] = useState<"testimonies" | "submit">("testimonies");
   const [currentPage, setCurrentPage] = useState(1);
   const [amenMap, setAmenMap] = useState<Record<string, boolean>>({});
 
@@ -119,7 +120,7 @@ export default function PrayerPage() {
     <SiteShell>
       {/* Compact Consistent Page Header */}
       <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8 bg-[var(--church-secondary)]/45 border-b border-[var(--church-border)]">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-1 max-w-2xl">
             <p className="text-[11px] uppercase tracking-widest font-bold text-[var(--church-accent)]">
               Faith &amp; Pastoral Care
@@ -131,73 +132,105 @@ export default function PrayerPage() {
               {prayer.subtitle}
             </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div className="px-3.5 py-2 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />
-              <span>{prayer.testimonies.length} Shared Testimonies</span>
-            </div>
-            <div className="px-3.5 py-2 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center gap-2">
-              <HeartHandshake className="w-3.5 h-3.5 text-[var(--church-primary)]" aria-hidden="true" />
-              <span>Pastors Pray Daily</span>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* Main Scalable 12-Col Layout */}
-      <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="py-4 md:py-6 px-4 md:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+          {/* Mobile Segmented Switcher: Testimonies vs Submit Prayer */}
+          <div
+            role="tablist"
+            aria-label="Prayer wall sections"
+            className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-[var(--church-radius)] bg-[var(--church-secondary)] border border-[var(--church-border)]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileView === "testimonies"}
+              onClick={() => setMobileView("testimonies")}
+              className={`py-2 px-3 rounded-[calc(var(--church-radius)-2px)] text-xs font-semibold transition-colors ${
+                mobileView === "testimonies"
+                  ? "bg-[var(--church-surface)] text-[var(--church-primary)] shadow-xs"
+                  : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+              }`}
+            >
+              Testimonies ({filteredTestimonies.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileView === "submit"}
+              onClick={() => setMobileView("submit")}
+              className={`py-2 px-3 rounded-[calc(var(--church-radius)-2px)] text-xs font-semibold transition-colors ${
+                mobileView === "submit"
+                  ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] shadow-xs"
+                  : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+              }`}
+            >
+              Submit Prayer
+            </button>
+          </div>
+
           {/* Left 7 Cols: Searchable, Filterable & Paginated Testimonies */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-heading text-xl sm:text-2xl font-bold">
+          <div
+            className={`lg:col-span-7 space-y-3 sm:space-y-4 ${
+              mobileView === "testimonies" ? "block" : "hidden lg:block"
+            }`}
+          >
+            <div className="hidden lg:flex items-center justify-between gap-2">
+              <h2 className="font-heading text-2xl font-bold">
                 Testimonies of God’s Faithfulness
               </h2>
-              <span className="text-xs font-semibold text-[var(--church-muted)]">
+              <span className="text-xs font-semibold text-[var(--church-muted)] whitespace-nowrap shrink-0">
                 {filteredTestimonies.length}{" "}
                 {filteredTestimonies.length === 1 ? "story" : "stories"}
               </span>
             </div>
 
-            {/* Search & Category Filter Toolbar */}
-            <div className="church-card p-3 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="relative flex-1 min-w-[200px]">
+            {/* Unified Search + Embedded Category Filter */}
+            <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+              <div className="relative flex-1 min-w-0">
                 <Search
-                  className="w-4 h-4 text-[var(--church-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Search testimonies or members..."
+                  placeholder="Search testimonies..."
                   aria-label="Search testimonies"
-                  className="church-input !min-h-[38px] !py-1.5 !pl-9 text-sm"
+                  className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                    query ? "pr-8" : "pr-2"
+                  }`}
                 />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => handleSearchChange("")}
+                    aria-label="Clear search"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
               </div>
 
-              <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[var(--church-secondary)]/70 overflow-x-auto no-scrollbar max-w-full">
-                {FILTER_TABS.map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => handleFilterChange(tab)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-                      activeTab === tab
-                        ? "bg-[var(--church-surface)] text-[var(--church-primary)] shadow-xs"
-                        : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                ))}
+              <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
+                <CustomSelect
+                  id="prayer-filter-category"
+                  value={activeTab}
+                  onChange={(v) => handleFilterChange(v as (typeof FILTER_TABS)[number])}
+                  className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+                  options={[...FILTER_TABS]}
+                />
               </div>
             </div>
 
             {/* Testimonies Grid */}
             {paginatedTestimonies.length === 0 ? (
-              <div className="church-card p-8 text-center space-y-2">
+              <div className="church-card p-6 sm:p-8 text-center space-y-2">
                 <p className="font-heading text-lg font-bold">No matching testimonies</p>
                 <p className="text-sm text-[var(--church-muted)]">
                   Try clearing your search or selecting a different category.
@@ -205,14 +238,14 @@ export default function PrayerPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                   {paginatedTestimonies.map((t) => {
                     const isAmen = Boolean(amenMap[t.name]);
                     const count = t.baseAmen + (isAmen ? 1 : 0);
                     return (
                       <article
                         key={t.name}
-                        className="church-card p-5 flex flex-col justify-between gap-4 hover:border-[var(--church-accent)] transition-colors"
+                        className="church-card p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:border-[var(--church-accent)] transition-colors"
                       >
                         <div className="space-y-3">
                           <div className="flex items-center justify-between gap-2">
@@ -272,7 +305,11 @@ export default function PrayerPage() {
           </div>
 
           {/* Right 5 Cols: Sticky Confidential Prayer Form + Prayer Hours */}
-          <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+          <aside
+            className={`lg:col-span-5 space-y-4 lg:sticky lg:top-20 ${
+              mobileView === "submit" ? "block" : "hidden lg:block"
+            }`}
+          >
             <form
               onSubmit={handlePrayer}
               aria-labelledby="prayer-form-heading"

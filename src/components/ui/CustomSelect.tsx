@@ -70,7 +70,7 @@ export function CustomSelect({
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 church-card shadow-xl p-1.5 space-y-0.5 z-50 max-h-60 overflow-y-auto"
+          className="absolute right-0 min-w-full w-max max-w-[min(22rem,calc(100vw-2rem))] mt-1.5 church-card shadow-xl p-1.5 space-y-0.5 z-50 max-h-60 overflow-y-auto"
         >
           {normalized.map((opt) => {
             const active = opt.value === value;
@@ -88,7 +88,7 @@ export function CustomSelect({
                       : "hover:bg-[var(--church-secondary)]/70 text-[var(--church-fg)]"
                   }`}
                 >
-                  <span className="truncate">{opt.label}</span>
+                  <span className="whitespace-nowrap">{opt.label}</span>
                   {active && (
                     <Check className="w-3.5 h-3.5 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
                   )}

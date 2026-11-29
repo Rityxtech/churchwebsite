@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   MessageSquare,
@@ -17,6 +17,7 @@ import {
 import type { SessionPayload } from "@/lib/auth";
 import type { ForumGroupRecord, ForumTopicRecord } from "@/lib/forum";
 import { Pagination } from "@/components/ui/Pagination";
+import { LAST_GROUP_STORAGE_KEY } from "@/components/forum/GroupPicker";
 
 const PAGE_SIZE = 10;
 
@@ -39,6 +40,14 @@ export function GroupBoard({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LAST_GROUP_STORAGE_KEY, String(group.id));
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [group.id]);
 
   const paginatedTopics = topics.slice(
     (currentPage - 1) * PAGE_SIZE,

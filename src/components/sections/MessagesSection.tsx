@@ -1,13 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Bell, Mail, X } from "lucide-react";
+import { ArrowRight, BookOpen, Bell, Calendar, Mail, Search, X } from "lucide-react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
+import { Pagination } from "@/components/ui/Pagination";
 import type { SectionConfig } from "@/config/church.config";
 import type { MessageRecord } from "@/lib/data";
 
 type MessagesConfig = Extract<SectionConfig, { type: "messages" }>;
 type FilterCategory = "all" | MessageRecord["category"];
+type SortOrder = "newest" | "oldest";
+
+const PAGE_SIZE = 9;
+
+function formatMessageDate(date: Date | string) {
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
+}
 
 const CATEGORY_META: Record<
   MessageRecord["category"],
@@ -37,15 +54,43 @@ export function MessagesSection({
   config: MessagesConfig;
   messages: MessageRecord[];
 }) {
+  const pathname = usePathname();
+  const isFullPage = pathname === "/messages";
   const [filter, setFilter] = useState<FilterCategory>("all");
+  const [query, setQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<MessageRecord | null>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
+  const showAllLink = !isFullPage;
 
-  const items = useMemo(() => {
-    const filtered =
+  const filteredItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const byCategory =
       filter === "all" ? messages : messages.filter((m) => m.category === filter);
-    return filtered.slice(0, config.maxItems ?? 5);
-  }, [config.maxItems, filter, messages]);
+    const byQuery =
+      isFullPage && q
+        ? byCategory.filter(
+            (m) =>
+              m.title.toLowerCase().includes(q) ||
+              m.body.toLowerCase().includes(q) ||
+              m.author.toLowerCase().includes(q)
+          )
+        : byCategory;
+
+    const sorted = [...byQuery].sort((a, b) => {
+      const diff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return sortOrder === "newest" ? diff : -diff;
+    });
+
+    return isFullPage ? sorted : sorted.slice(0, config.maxItems ?? 5);
+  }, [config.maxItems, filter, isFullPage, messages, query, sortOrder]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const items = isFullPage
+    ? filteredItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+    : filteredItems;
 
   const featured = items[0];
   const rest = items.slice(1);
@@ -65,20 +110,32 @@ export function MessagesSection({
       id="messages"
       className="church-section bg-[var(--church-secondary)]/35 border-y border-[var(--church-border)]"
     >
-      <div className="max-w-7xl mx-auto space-y-5">
+      <div className="max-w-7xl mx-auto space-y-3 sm:space-y-4">
         {/* Header + Category Filter Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div className="space-y-1">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)]">
-              Church Bulletin & Word
+              Church Bulletin &amp; Word
             </p>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold">{config.title}</h2>
-            {config.subtitle && (
-              <p className="text-sm text-[var(--church-muted)]">{config.subtitle}</p>
+            {showAllLink && (
+              <Link
+                href="/messages"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[var(--church-primary)] hover:underline whitespace-nowrap shrink-0"
+              >
+                All Messages <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold">{config.title}</h2>
+              {config.subtitle && (
+                <p className="text-xs sm:text-sm text-[var(--church-muted)]">{config.subtitle}</p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
             <div
               role="tablist"
               aria-label="Filter messages by category"
@@ -97,7 +154,10 @@ export function MessagesSection({
                   role="tab"
                   aria-selected={filter === tab.id}
                   type="button"
-                  onClick={() => setFilter(tab.id)}
+                  onClick={() => {
+                    setFilter(tab.id);
+                    setPage(1);
+                  }}
                   className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     filter === tab.id
                       ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
@@ -111,10 +171,124 @@ export function MessagesSection({
           </div>
         </div>
 
-        {/* Editorial Bulletin Layout: 1 Featured Card + Compact Notice Rows */}
+        {/* Scalable Search + Embedded Sort inside Searchbox on /messages */}
+        {isFullPage && (
+          <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+            <div className="relative flex-1 min-w-0">
+              <Search
+                className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search messages..."
+                aria-label="Search messages"
+                className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                  query ? "pr-8" : "pr-2"
+                }`}
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setPage(1);
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
+              <CustomSelect
+                id="messages-sort"
+                value={sortOrder}
+                onChange={(v) => {
+                  setSortOrder(v as SortOrder);
+                  setPage(1);
+                }}
+                className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+                options={[
+                  { value: "newest", label: "Newest" },
+                  { value: "oldest", label: "Oldest" },
+                ]}
+              />
+            </div>
+          </div>
+        )}
+        </div>
+
+        {/* Scalable Grid on /messages vs Editorial Bulletin Layout on Home */}
         {items.length === 0 ? (
           <div className="church-card p-6 text-center text-sm text-[var(--church-muted)]">
-            No messages in this category yet.
+            {isFullPage && query
+              ? `No messages matching "${query}".`
+              : "No messages in this category yet."}
+          </div>
+        ) : isFullPage ? (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {items.map((msg) => {
+                const meta = CATEGORY_META[msg.category];
+                const Icon = meta.icon;
+                const dateLabel = formatMessageDate(msg.createdAt);
+                return (
+                  <article
+                    key={msg.id}
+                    onClick={() => openReader(msg)}
+                    className="group cursor-pointer church-card p-4 sm:p-5 flex flex-col justify-between gap-3 hover:border-[var(--church-accent)] transition-all"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${meta.badgeClass}`}
+                        >
+                          <Icon className="w-3 h-3" aria-hidden="true" />
+                          {meta.label}
+                        </span>
+                        {dateLabel && (
+                          <span className="inline-flex items-center gap-1 text-[11px] text-[var(--church-muted)] whitespace-nowrap">
+                            <Calendar className="w-3 h-3" aria-hidden="true" />
+                            {dateLabel}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <h3 className="font-heading text-base sm:text-lg font-bold leading-snug line-clamp-2 group-hover:text-[var(--church-primary)]">
+                          {msg.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[var(--church-muted)] line-clamp-3 leading-relaxed">
+                          {msg.body}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-[var(--church-border)] flex items-center justify-between gap-2 text-xs">
+                      <span className="text-[var(--church-muted)] truncate">{msg.author}</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[var(--church-primary)] shrink-0">
+                        Read <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <Pagination
+              currentPage={safePage}
+              totalItems={filteredItems.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+            />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -207,16 +381,6 @@ export function MessagesSection({
             </div>
           </div>
         )}
-
-        <div className="flex justify-end !mt-3">
-          <Link
-            href="/messages"
-            className="church-btn-primary w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-between sm:justify-center gap-2 shadow-sm"
-          >
-            <span>View All Pastoral Messages</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        </div>
       </div>
 
       {/* Distraction-Free In-Page Reader Modal */}
@@ -234,6 +398,9 @@ export function MessagesSection({
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--church-accent)]">
                   {CATEGORY_META[selected.category].label} • {selected.author}
+                  {formatMessageDate(selected.createdAt)
+                    ? ` • ${formatMessageDate(selected.createdAt)}`
+                    : ""}
                 </p>
                 <h3 className="font-heading text-xl sm:text-2xl font-bold mt-1">
                   {selected.title}

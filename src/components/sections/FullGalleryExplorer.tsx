@@ -12,10 +12,8 @@ import {
   Download,
   LayoutGrid,
   Grid2x2,
-  Image as ImageIcon,
-  Film,
-  FolderOpen,
 } from "lucide-react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { Pagination } from "@/components/ui/Pagination";
 import type { MediaRecord } from "@/lib/data";
 
@@ -53,15 +51,6 @@ export function FullGalleryExplorer({
       ...Array.from(counts.entries()).map(([name, count]) => ({ name, count })),
     ];
   }, [media]);
-
-  const photoCount = useMemo(
-    () => media.filter((m) => m.mediaType !== "video").length,
-    [media]
-  );
-  const videoCount = useMemo(
-    () => media.filter((m) => m.mediaType === "video").length,
-    [media]
-  );
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -158,72 +147,59 @@ export function FullGalleryExplorer({
             </h1>
             <p className="text-xs sm:text-sm text-[var(--church-muted)]">{subtitle}</p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="px-3 py-1.5 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center gap-1.5">
-              <ImageIcon className="w-3.5 h-3.5 text-[var(--church-accent)]" aria-hidden="true" />
-              <span>{photoCount} Photos</span>
-            </div>
-            {videoCount > 0 && (
-              <div className="px-3 py-1.5 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center gap-1.5">
-                <Film className="w-3.5 h-3.5 text-[var(--church-primary)]" aria-hidden="true" />
-                <span>{videoCount} Videos</span>
-              </div>
-            )}
-            <div className="px-3 py-1.5 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center gap-1.5">
-              <FolderOpen className="w-3.5 h-3.5 text-[var(--church-primary)]" aria-hidden="true" />
-              <span>{Math.max(albums.length - 1, 0)} Albums</span>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* Main Scalable Gallery Browser */}
       <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-5">
-          {/* Search + Type Filter + Density Controls */}
-          <div className="church-card p-3 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search
-                  className="w-4 h-4 text-[var(--church-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => handleQueryChange(e.target.value)}
-                  placeholder="Search photos by title, caption, or album..."
-                  aria-label="Search gallery media"
-                  className="church-input !min-h-[38px] !py-1.5 !pl-9 text-sm"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[var(--church-secondary)]/70">
-                  {(
-                    [
-                      { id: "all", label: "All Media" },
-                      { id: "image", label: "Photos" },
-                      { id: "video", label: "Videos" },
-                    ] as const
-                  ).map((tab) => (
+          {/* Search + Embedded Media Type Filter + Density Controls */}
+          <div className="church-card p-3 space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="church-input !p-0 !min-h-[42px] flex-1 min-w-0 flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+                <div className="relative flex-1 min-w-0">
+                  <Search
+                    className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => handleQueryChange(e.target.value)}
+                    placeholder="Search photos..."
+                    aria-label="Search gallery media"
+                    className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                      query ? "pr-8" : "pr-2"
+                    }`}
+                  />
+                  {query && (
                     <button
-                      key={tab.id}
                       type="button"
-                      onClick={() => handleTypeChange(tab.id)}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-                        mediaType === tab.id
-                          ? "bg-[var(--church-surface)] text-[var(--church-primary)] shadow-xs"
-                          : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
-                      }`}
+                      onClick={() => handleQueryChange("")}
+                      aria-label="Clear search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
                     >
-                      {tab.label}
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                  ))}
+                  )}
                 </div>
 
-                <div className="hidden sm:inline-flex items-center gap-1 border-l border-[var(--church-border)] pl-2">
+                <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
+                  <CustomSelect
+                    id="gallery-media-type"
+                    value={mediaType}
+                    onChange={(v) => handleTypeChange(v as MediaTypeFilter)}
+                    className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+                    options={[
+                      { value: "all", label: "All Media" },
+                      { value: "image", label: "Photos" },
+                      { value: "video", label: "Videos" },
+                    ]}
+                  />
+                </div>
+              </div>
+
+              <div className="hidden sm:inline-flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleDensityChange("compact")}
@@ -252,7 +228,6 @@ export function FullGalleryExplorer({
                   </button>
                 </div>
               </div>
-            </div>
 
             {/* Scrollable Album Filter Bar */}
             {albums.length > 1 && (
@@ -373,27 +348,27 @@ export function FullGalleryExplorer({
         </div>
       </section>
 
-      {/* Keyboard-Navigable Lightbox Modal */}
+      {/* Keyboard-Navigable Lightbox Modal (Fullscreen on Mobile) */}
       <dialog
         ref={dialogRef}
         aria-label={currentItem?.title || "Gallery Lightbox"}
         onClick={(e) => {
           if (e.target === dialogRef.current) closeLightbox();
         }}
-        className="m-auto w-[min(60rem,94dvw)] rounded-[var(--church-radius)] bg-[#0d1117] text-white p-0 shadow-2xl backdrop:bg-black/85 overflow-hidden"
+        className="m-0 w-screen h-dvh max-w-none max-h-none rounded-none sm:m-auto sm:w-[min(60rem,94dvw)] sm:h-auto sm:rounded-[var(--church-radius)] bg-[#0d1117] text-white p-0 shadow-2xl backdrop:bg-black/85 overflow-hidden"
       >
         {currentItem && (
-          <div className="relative">
+          <div className="relative flex flex-col h-full sm:block">
             <button
               type="button"
               onClick={closeLightbox}
               aria-label="Close lightbox"
-              className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white inline-flex items-center justify-center border border-white/20"
+              className="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-black/65 hover:bg-black text-white inline-flex items-center justify-center border border-white/20"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
 
-            <div className="relative aspect-[16/10] bg-black flex items-center justify-center">
+            <div className="relative flex-1 min-h-0 sm:aspect-[16/10] bg-black flex items-center justify-center">
               {currentItem.mediaType === "video" ? (
                 <video
                   src={currentItem.url}

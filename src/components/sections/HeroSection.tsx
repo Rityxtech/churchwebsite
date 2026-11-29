@@ -52,7 +52,7 @@ export function HeroSection({ config }: { config: HeroConfig }) {
 
     return (
       <section className="relative flex flex-col text-white overflow-hidden bg-black">
-        <div className="relative h-[365px] sm:h-[390px] md:h-[415px] lg:h-[445px] flex items-stretch justify-center overflow-hidden">
+        <div className="relative h-[340px] sm:h-[390px] md:h-[415px] lg:h-[445px] flex items-stretch justify-center overflow-hidden">
           {slides.map((slide, idx) => {
             const isActive = idx === activeIndex;
             const poster = slide.posterUrl || defaultPoster;
@@ -114,43 +114,64 @@ export function HeroSection({ config }: { config: HeroConfig }) {
             </>
           )}
 
-          <div className="relative z-10 w-full max-w-3xl mx-auto px-4 md:px-6 text-center py-7 md:py-9 flex flex-col justify-between">
-            <div className="my-auto space-y-2.5 md:space-y-3">
+          <div className="relative z-10 w-full max-w-3xl mx-auto px-4 md:px-6 text-center py-6 md:py-9 flex flex-col justify-between">
+            <div key={`hero-copy-${activeIndex}`} className="my-auto space-y-2 md:space-y-3">
               {currentSlide.eyebrow && (
-                <span className="inline-block px-3 py-0.5 rounded-full bg-white/15 backdrop-blur text-[11px] uppercase tracking-widest font-semibold">
+                <span className="church-hero-eyebrow inline-block px-2.5 sm:px-3 py-0.5 rounded-full bg-white/15 backdrop-blur text-[10px] sm:text-[11px] uppercase tracking-widest font-semibold">
                   {currentSlide.eyebrow}
                 </span>
               )}
-              <h1 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight line-clamp-2">
-                {currentSlide.headline}
+              <h1 className="church-hero-title-glow font-heading text-[26px] sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight line-clamp-2">
+                {currentSlide.headline.split(" ").map((word, idx, arr) => {
+                  const accentThreshold = arr.length >= 3 ? arr.length - 2 : arr.length - 1;
+                  const isAccentWord = idx >= accentThreshold;
+                  const enterDelay = 100 + idx * 80;
+                  return (
+                    <span key={`${activeIndex}-${word}-${idx}`}>
+                      <span
+                        className={isAccentWord ? "church-hero-word-accent" : "church-hero-word"}
+                        style={
+                          isAccentWord
+                            ? {
+                                animationDelay: `${enterDelay}ms, ${enterDelay + 750 + (idx - accentThreshold) * 180}ms`,
+                              }
+                            : { animationDelay: `${enterDelay}ms` }
+                        }
+                      >
+                        {word}
+                      </span>
+                      {idx < arr.length - 1 ? " " : ""}
+                    </span>
+                  );
+                })}
               </h1>
-              <p className="text-sm sm:text-base lg:text-lg text-white/85 max-w-2xl mx-auto line-clamp-2">
+              <p className="church-hero-subtitle text-xs sm:text-base lg:text-lg text-white/85 leading-relaxed max-w-md sm:max-w-2xl mx-auto line-clamp-2">
                 {currentSlide.subheadline}
               </p>
             </div>
 
             <div className="space-y-3 pt-3 shrink-0">
-              <div className="flex flex-col sm:flex-row justify-center gap-3">
+              <div className="grid grid-cols-2 gap-2.5 max-w-sm mx-auto sm:max-w-none sm:flex sm:flex-row sm:justify-center sm:gap-3">
                 <Link
                   href={primaryCta.href}
-                  className="church-btn-accent px-6 py-2.5 font-semibold text-sm inline-flex items-center justify-center gap-2"
+                  className="church-btn-accent px-3 sm:px-6 py-2.5 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                 >
                   {primaryCta.label}
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 </Link>
                 {secondaryCta && (
                   <Link
                     href={secondaryCta.href}
-                    className="px-6 py-2.5 text-sm rounded-[var(--church-radius)] border border-white/40 bg-white/10 hover:bg-white/20 font-semibold inline-flex items-center justify-center gap-2"
+                    className="px-3 sm:px-6 py-2.5 text-xs sm:text-sm rounded-[var(--church-radius)] border border-white/40 bg-white/10 hover:bg-white/20 font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                   >
-                    <Play className="w-4 h-4" aria-hidden="true" />
+                    <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                     {secondaryCta.label}
                   </Link>
                 )}
               </div>
 
               {slides.length > 1 && (
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex items-center justify-center gap-1.5 pt-0.5">
                   {slides.map((s, idx) => (
                     <button
                       key={s.headline + idx}
@@ -158,10 +179,10 @@ export function HeroSection({ config }: { config: HeroConfig }) {
                       onClick={() => setActiveIndex(idx)}
                       aria-label={`Go to slide ${idx + 1}`}
                       aria-current={idx === activeIndex ? "true" : undefined}
-                      className={`h-2 rounded-full transition-all ${
+                      className={`h-1.5 rounded-full transition-all ${
                         idx === activeIndex
-                          ? "w-7 bg-[var(--church-accent)]"
-                          : "w-2 bg-white/45 hover:bg-white/75"
+                          ? "w-6 bg-[var(--church-accent)]"
+                          : "w-1.5 bg-white/45 hover:bg-white/75"
                       }`}
                     />
                   ))}
@@ -173,16 +194,25 @@ export function HeroSection({ config }: { config: HeroConfig }) {
 
         {/* Sleek Continuous Moving Ticker Bar at the bottom of the Hero */}
         {config.tickerItems && config.tickerItems.length > 0 && (
-          <div className="relative z-20 bg-[#0d1117]/95 border-t border-white/10 py-2.5 overflow-hidden select-none">
+          <div
+            className="relative z-20 bg-[#0d1117]/95 border-t border-white/10 py-2.5 overflow-hidden select-none isolate"
+            style={{ transform: "translateZ(0)" }}
+          >
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0d1117] to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0d1117] to-transparent z-10" />
             <div className="church-marquee-track flex items-center">
-              {[...config.tickerItems, ...config.tickerItems].map((item, idx) => (
-                <span
-                  key={idx}
-                  className="inline-flex items-center gap-4 px-5 text-[11px] font-mono uppercase tracking-[0.18em] text-white/85 whitespace-nowrap"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--church-accent)]" aria-hidden="true" />
-                  <span>{item}</span>
-                </span>
+              {[0, 1].map((copy) => (
+                <div key={copy} aria-hidden={copy === 1} className="flex items-center shrink-0">
+                  {config.tickerItems!.map((item, idx) => (
+                    <span
+                      key={`${copy}-${idx}`}
+                      className="inline-flex items-center gap-3.5 px-5 text-xs font-medium tracking-wide text-white/85 whitespace-nowrap"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--church-accent)] shrink-0" aria-hidden="true" />
+                      <span>{item}</span>
+                    </span>
+                  ))}
+                </div>
               ))}
             </div>
           </div>

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
@@ -126,6 +127,67 @@ export async function createPasswordResetToken(
     .setIssuedAt()
     .setExpirationTime("30m")
     .sign(getSecretKey());
+}
+
+export async function createPasswordResetOtpChallenge(
+  payload: PasswordResetPayload
+): Promise<{ otp: string; challengeToken: string }> {
+  const otp = String(crypto.randomInt(100000, 1000000));
+  const otpHash = crypto
+    .createHmac("sha256", getSecretKey())
+    .update(`${payload.email}:${otp}`)
+    .digest("hex");
+
+  const challengeToken = await new SignJWT({
+    ...payload,
+    otpHash,
+    purpose: "password-reset-otp",
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("15m")
+    .sign(getSecretKey());
+
+  return { otp, challengeToken };
+}
+
+export async function verifyPasswordResetOtpChallenge(
+  challengeToken: string,
+  email: string,
+  otp: string
+): Promise<PasswordResetPayload | null> {
+  try {
+    const { payload } = await jwtVerify(challengeToken, getSecretKey());
+    if (
+      payload.purpose !== "password-reset-otp" ||
+      typeof payload.userId !== "number" ||
+      typeof payload.email !== "string" ||
+      typeof payload.pwHashPrefix !== "string" ||
+      typeof payload.otpHash !== "string"
+    ) {
+      return null;
+    }
+    if (payload.email !== email.trim().toLowerCase()) return null;
+
+    const expectedHex = crypto
+      .createHmac("sha256", getSecretKey())
+      .update(`${payload.email}:${otp.trim()}`)
+      .digest("hex");
+
+    const a = Buffer.from(payload.otpHash, "hex");
+    const b = Buffer.from(expectedHex, "hex");
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return null;
+    }
+
+    return {
+      userId: payload.userId,
+      email: payload.email,
+      pwHashPrefix: payload.pwHashPrefix,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function verifyPasswordResetToken(

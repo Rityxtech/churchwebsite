@@ -1,5 +1,5 @@
 import { SiteShell } from "@/components/layout/SiteShell";
-import { ServicesSection } from "@/components/sections/ServicesSection";
+import { EventsExplorer } from "@/components/sections/EventsExplorer";
 import { churchConfig } from "@/config/church.config";
 import { getPublishedServices } from "@/lib/data";
 
@@ -9,15 +9,9 @@ export default async function EventsPage() {
 
   return (
     <SiteShell>
-      <ServicesSection
-        config={{
-          id: "events-all",
-          type: "services",
-          variant: page.variant,
-          enabled: true,
-          title: page.title,
-          subtitle: page.subtitle,
-        }}
+      <EventsExplorer
+        title={page.title}
+        subtitle={page.subtitle}
         services={services}
       />
     </SiteShell>

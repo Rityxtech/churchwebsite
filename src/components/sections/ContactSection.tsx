@@ -55,9 +55,9 @@ export function ContactSection({ config }: { config: ContactConfig }) {
     <section id="contact" className="church-section">
       <div className="max-w-7xl mx-auto">
         <div className="church-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-lg">
-          {/* Left Panel: Compact Info + Quick Links (matches form height) */}
-          <div className="lg:col-span-5 bg-[var(--church-secondary)]/65 p-5 sm:p-6 flex flex-col justify-between gap-5 border-b lg:border-b-0 lg:border-r border-[var(--church-border)]">
-            <div className="space-y-2">
+          {/* Left Panel: Compact Header + Quick Tap Actions on Mobile, Full Info on Desktop */}
+          <div className="lg:col-span-5 bg-[var(--church-secondary)]/65 p-4 sm:p-6 flex flex-col justify-between gap-4 lg:gap-5 border-b lg:border-b-0 lg:border-r border-[var(--church-border)]">
+            <div className="space-y-1.5 sm:space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)]">
                 We’re Here For You
               </p>
@@ -71,7 +71,32 @@ export function ContactSection({ config }: { config: ContactConfig }) {
               )}
             </div>
 
-            <div className="space-y-3 text-xs sm:text-sm">
+            {/* Mobile 1-Row Quick Actions (Call / Email / Map) */}
+            <div className="grid grid-cols-3 gap-2 lg:hidden">
+              <a
+                href={`tel:${identity.phone.replace(/\s+/g, "")}`}
+                className="px-2.5 py-2 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 text-[var(--church-primary)] hover:border-[var(--church-accent)] transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
+                <span>Call</span>
+              </a>
+              <a
+                href={`mailto:${identity.email}`}
+                className="px-2.5 py-2 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 text-[var(--church-primary)] hover:border-[var(--church-accent)] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
+                <span>Email</span>
+              </a>
+              <a
+                href="#live-map"
+                className="px-2.5 py-2 rounded-[var(--church-radius)] bg-[var(--church-surface)] border border-[var(--church-border)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 text-[var(--church-primary)] hover:border-[var(--church-accent)] transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
+                <span>Map</span>
+              </a>
+            </div>
+
+            <div className="hidden lg:block space-y-3 text-xs sm:text-sm">
               <div className="flex items-center gap-3">
                 <span className="w-8 h-8 rounded-lg bg-[var(--church-surface)] border border-[var(--church-border)] flex items-center justify-center shrink-0">
                   <MapPin className="w-4 h-4 text-[var(--church-accent)]" aria-hidden="true" />
@@ -105,7 +130,7 @@ export function ContactSection({ config }: { config: ContactConfig }) {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[var(--church-border)] flex flex-wrap gap-3 text-xs font-semibold">
+            <div className="hidden lg:flex pt-3 border-t border-[var(--church-border)] flex-wrap gap-3 text-xs font-semibold">
               <Link
                 href="/visit"
                 className="text-[var(--church-primary)] hover:underline inline-flex items-center gap-1"
@@ -125,17 +150,17 @@ export function ContactSection({ config }: { config: ContactConfig }) {
           <form
             onSubmit={handleSubmit}
             aria-labelledby="contact-form-heading"
-            className="lg:col-span-7 p-5 sm:p-6 space-y-3.5 flex flex-col justify-between"
+            className="lg:col-span-7 p-4 sm:p-6 space-y-3.5 flex flex-col justify-between"
           >
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 id="contact-form-heading" className="font-heading text-lg sm:text-xl font-bold">
-                  Send a Message or Prayer Request
+                  Send a Message
                 </h3>
               </div>
 
               {/* Topic Selector Pills */}
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5">
                 {TOPICS.map((t) => (
                   <button
                     key={t}
@@ -144,7 +169,7 @@ export function ContactSection({ config }: { config: ContactConfig }) {
                       setSubject(t);
                       setIsPrayerRequest(t === "Prayer Request");
                     }}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border text-center whitespace-nowrap shrink-0 transition-colors ${
                       subject === t
                         ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] border-[var(--church-primary)]"
                         : "border-[var(--church-border)] text-[var(--church-muted)] hover:bg-[var(--church-secondary)]"

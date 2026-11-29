@@ -44,7 +44,7 @@ export function AuthCardShell({
 
         <div className="bg-[var(--church-surface)] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-[var(--church-border)] grid grid-cols-1 lg:grid-cols-12 min-h-[520px]">
           {/* Left Editorial Image Panel */}
-          <div className="lg:col-span-6 relative min-h-[240px] lg:min-h-full bg-[#0f2438] text-white flex flex-col justify-between p-7 sm:p-10 overflow-hidden">
+          <div className="lg:col-span-6 relative min-h-[148px] sm:min-h-[210px] lg:min-h-full bg-[#0f2438] text-white flex flex-col justify-between p-4 sm:p-8 lg:p-10 overflow-hidden">
             {/* Background Photo */}
             <img
               src={imageUrl}
@@ -61,29 +61,38 @@ export function AuthCardShell({
             />
 
             {/* Top Brand Row */}
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="font-heading text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-white">
-                {churchConfig.identity.shortName}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] font-semibold tracking-wider uppercase text-white/95">
-                <Sparkles className="w-3 h-3 text-[var(--church-accent)]" aria-hidden="true" />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 shrink-0">
+                {churchConfig.identity.logoUrl && (
+                  <img
+                    src={churchConfig.identity.logoUrl}
+                    alt={churchConfig.identity.name}
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover bg-white/95 p-0.5 shrink-0"
+                  />
+                )}
+                <span className="font-heading text-base sm:text-xl font-bold tracking-[0.1em] sm:tracking-[0.14em] uppercase text-white whitespace-nowrap">
+                  {churchConfig.identity.shortName}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase text-white/95 whitespace-nowrap shrink-0">
+                <Sparkles className="w-3 h-3 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
                 {badgeLabel}
               </span>
             </div>
 
             {/* Bottom Editorial Copy */}
-            <div className="relative z-10 space-y-2.5 pt-10">
-              <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2rem] font-normal leading-tight text-white">
+            <div className="relative z-10 space-y-1.5 sm:space-y-2.5 pt-4 sm:pt-8 lg:pt-10">
+              <h2 className="font-heading text-lg sm:text-3xl lg:text-[2rem] font-normal leading-snug sm:leading-tight text-white">
                 {heroTitle}
               </h2>
-              <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
+              <p className="hidden sm:block text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
                 {heroSubtitle}
               </p>
             </div>
           </div>
 
           {/* Right Form Panel */}
-          <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-center bg-[var(--church-surface)]">
+          <div className="lg:col-span-6 p-5 sm:p-10 lg:p-12 flex flex-col justify-center bg-[var(--church-surface)]">
             <div className="w-full max-w-md mx-auto space-y-6">
               <div className="space-y-1.5">
                 <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[var(--church-accent)]">

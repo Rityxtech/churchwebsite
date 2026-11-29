@@ -181,14 +181,14 @@ export function GivingSection({
             </div>
           </div>
 
-          {/* Right Panel: Compact, Sleek Paystack Checkout Form */}
+          {/* Right Panel: Compact, Sleek Checkout Form */}
           <form
             onSubmit={handlePaystackSubmit}
             aria-labelledby="paystack-giving-heading"
-            className="lg:col-span-7 p-5 sm:p-7 space-y-4 flex flex-col justify-between"
+            className="lg:col-span-7 p-4 sm:p-7 space-y-3.5 flex flex-col justify-between"
           >
-            <div className="space-y-3.5">
-              <div className="flex items-center justify-between border-b border-[var(--church-border)] pb-3">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border-b border-[var(--church-border)] pb-2.5">
                 <h3
                   id="paystack-giving-heading"
                   className="font-heading text-lg sm:text-xl font-bold flex items-center gap-2"
@@ -202,13 +202,13 @@ export function GivingSection({
               </div>
 
               {/* Quick Amount Pills */}
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 {paystack.suggestedAmounts.map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setAmount(String(preset))}
-                    className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-full border transition-colors ${
+                    className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-full border whitespace-nowrap shrink-0 transition-colors ${
                       amount === String(preset)
                         ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] border-[var(--church-primary)]"
                         : "border-[var(--church-border)] hover:bg-[var(--church-secondary)]"
@@ -220,7 +220,7 @@ export function GivingSection({
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 <div>
                   <label htmlFor="give-amount" className="block text-xs font-semibold mb-1">
                     Amount ({paystack.currency}) <span aria-hidden="true">*</span>
@@ -229,10 +229,21 @@ export function GivingSection({
                     id="give-amount"
                     name="amount"
                     type="text"
-                    inputMode="numeric"
+                    inputMode="decimal"
                     required
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+                    value={(() => {
+                      if (!amount) return "";
+                      const [intPart, decPart] = amount.split(".");
+                      const formattedInt = intPart ? Number(intPart).toLocaleString("en-US") : "";
+                      return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+                    })()}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/,/g, "").replace(/[^0-9.]/g, "");
+                      const parts = raw.split(".");
+                      const sanitized =
+                        parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
+                      setAmount(sanitized);
+                    }}
                     className="church-input !min-h-[42px] !py-2 text-sm"
                   />
                 </div>
@@ -249,6 +260,9 @@ export function GivingSection({
                     className="!min-h-[42px] !py-2 text-sm"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
 
                 <div>
                   <label htmlFor="donor-name" className="block text-xs font-semibold mb-1">

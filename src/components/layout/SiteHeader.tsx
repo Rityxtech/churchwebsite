@@ -3,15 +3,46 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, ChevronDown, Heart, Play } from "lucide-react";
+import {
+  Menu,
+  X,
+  ChevronDown,
+  Heart,
+  Play,
+  Home,
+  Users,
+  BookOpen,
+  Info,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  HeartHandshake,
+  PlayCircle,
+  Compass,
+} from "lucide-react";
 import { churchConfig } from "@/config/church.config";
+
+function getMobileNavIcon(href: string) {
+  if (href === "/") return Home;
+  if (href.includes("/visit")) return Compass;
+  if (href.includes("/about")) return Info;
+  if (href.includes("/sermons")) return PlayCircle;
+  if (href.includes("/events")) return Calendar;
+  if (href.includes("/ministries")) return Users;
+  if (href.includes("/prayer")) return HeartHandshake;
+  if (href.includes("/messages")) return BookOpen;
+  if (href.includes("/contact")) return Mail;
+  return BookOpen;
+}
 
 export function SiteHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
   const pathname = usePathname();
-  const drawerRef = useRef<HTMLDialogElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(null);
 
   useEffect(() => {
     setOpenDropdown(null);
@@ -58,13 +89,22 @@ export function SiteHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
   const variant = layout.headerVariant;
   const menuStyle = layout.menuStyle;
 
-  const openDrawer = () => {
-    drawerRef.current?.showModal();
-  };
+  const openDrawer = () => setDrawerOpen(true);
+  const closeDrawer = () => setDrawerOpen(false);
 
-  const closeDrawer = () => {
-    drawerRef.current?.close();
-  };
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [drawerOpen]);
 
   const isCurrent = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -158,18 +198,18 @@ export function SiteHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
                   <img
                     src={identity.logoUrl}
                     alt={identity.name}
-                    className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain rounded-[var(--church-radius)]"
+                    className="w-9 h-9 shrink-0 object-contain rounded-[var(--church-radius)]"
                   />
                 ) : (
-                  <span className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-[var(--church-radius)] bg-[var(--church-accent)] text-white font-heading font-bold flex items-center justify-center text-base sm:text-lg shadow-sm">
+                  <span className="w-9 h-9 shrink-0 rounded-[var(--church-radius)] bg-[var(--church-accent)] text-white font-heading font-bold flex items-center justify-center text-base sm:text-lg shadow-sm">
                     {identity.shortName.charAt(0)}
                   </span>
                 )}
-                <div className="leading-tight min-w-0">
-                  <span className="font-heading font-bold tracking-tight text-sm sm:text-lg block whitespace-nowrap truncate">
+                <div className="leading-none min-w-0">
+                  <span className="church-logo-3d font-heading font-extrabold tracking-tight text-xl sm:text-2xl block whitespace-nowrap truncate">
                     {identity.logoText}
                   </span>
-                  <span className="text-[11px] opacity-70 hidden sm:block">
+                  <span className="text-[11px] opacity-70 hidden sm:block mt-0.5">
                     {identity.denomination}
                   </span>
                 </div>
@@ -311,76 +351,192 @@ export function SiteHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
         </div>
       </header>
 
-      {/* Native top-layer <dialog> mobile/minimal navigation drawer */}
-      <dialog
-        ref={drawerRef}
+      {/* Standard Left-Sliding Mobile / Minimal Navigation Drawer */}
+      <div
         id="mobile-nav-drawer"
+        role="dialog"
+        aria-modal="true"
         aria-label="Site navigation"
-        onClick={(e) => {
-          if (e.target === drawerRef.current) closeDrawer();
-        }}
-        className="m-0 ml-auto h-dvh max-h-none w-[min(22rem,88dvw)] bg-[var(--church-surface)] text-[var(--church-fg)] p-6 shadow-2xl backdrop:bg-black/50"
+        aria-hidden={!drawerOpen}
+        className={`fixed inset-0 z-50 flex transition-opacity duration-300 ${
+          variant === "minimal-drawer" ? "" : "lg:hidden"
+        } ${drawerOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
       >
-        <div className="flex items-center justify-between pb-4 border-b border-[var(--church-border)]">
-          <span className="font-heading font-bold text-lg">{identity.shortName}</span>
-          <button
-            type="button"
-            onClick={closeDrawer}
-            aria-label="Close navigation menu"
-            autoFocus
-            className="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[var(--church-border)]"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
+        {/* Backdrop */}
+        <div
+          onClick={closeDrawer}
+          className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+        />
 
-        <nav aria-label="Mobile Navigation" className="mt-6 flex flex-col gap-1">
-          {navigation.items.map((item) => (
-            <div key={item.href}>
-              <Link
-                href={item.href}
-                onClick={closeDrawer}
-                aria-current={isCurrent(item.href) ? "page" : undefined}
-                className={`block px-3 py-3 rounded-md text-base font-medium ${
-                  isCurrent(item.href)
-                    ? "bg-[var(--church-secondary)] text-[var(--church-primary)] font-semibold"
-                    : "hover:bg-[var(--church-secondary)]/60"
-                }`}
-              >
-                {item.label}
-              </Link>
-              {item.children && (
-                <div className="pl-4 space-y-1">
-                  {item.children.map((child) => (
-                    <Link
-                      key={child.href}
-                      href={child.href}
-                      onClick={closeDrawer}
-                      className="block px-3 py-2 text-sm text-[var(--church-muted)] hover:text-[var(--church-fg)]"
-                    >
-                      {child.label}
-                    </Link>
-                  ))}
-                </div>
+        {/* Left Slide-In Panel */}
+        <aside
+          className={`relative z-10 h-full w-[min(20rem,84vw)] bg-[var(--church-surface)] text-[var(--church-fg)] border-r border-[var(--church-border)] shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
+            drawerOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          {/* Drawer Header */}
+          <div className="px-4 py-3.5 border-b border-[var(--church-border)] flex items-center justify-between gap-3 shrink-0">
+            <Link
+              href="/"
+              onClick={closeDrawer}
+              className="flex items-center gap-2.5 min-w-0"
+            >
+              {identity.logoUrl ? (
+                <img
+                  src={identity.logoUrl}
+                  alt={identity.shortName}
+                  className="w-8 h-8 rounded-[var(--church-radius)] object-cover shrink-0"
+                />
+              ) : (
+                <span className="w-8 h-8 rounded-[var(--church-radius)] bg-[var(--church-accent)] text-[var(--church-accent-fg)] font-heading font-bold flex items-center justify-center text-sm shrink-0">
+                  {identity.shortName.charAt(0)}
+                </span>
               )}
-            </div>
-          ))}
-        </nav>
+              <div className="min-w-0">
+                <p className="church-logo-3d font-heading font-extrabold text-lg tracking-tight leading-none truncate">
+                  {identity.shortName}
+                </p>
+                <p className="text-[10px] uppercase tracking-wider text-[var(--church-muted)] mt-0.5">
+                  Navigation
+                </p>
+              </div>
+            </Link>
 
-        <div className="mt-8 pt-6 border-t border-[var(--church-border)] space-y-3">
-          <Link
-            href={navigation.primaryCta.href}
-            onClick={closeDrawer}
-            className="church-btn-primary w-full flex items-center justify-center gap-2 font-semibold"
-          >
-            <Heart className="w-4 h-4" aria-hidden="true" />
-            {navigation.primaryCta.label}
-          </Link>
-          <p className="text-xs text-[var(--church-muted)]">
-            {identity.address} • {identity.phone}
-          </p>
-        </div>
-      </dialog>
+            <button
+              type="button"
+              onClick={closeDrawer}
+              aria-label="Close navigation menu"
+              className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--church-border)] hover:bg-[var(--church-secondary)] shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Scrollable Navigation Links */}
+          <nav aria-label="Mobile Navigation" className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+            {navigation.items.map((item) => {
+              const Icon = getMobileNavIcon(item.href);
+              const active = isCurrent(item.href);
+              const hasChildren = Boolean(item.children && item.children.length > 0);
+              const childActive = Boolean(
+                item.children?.some((c) => isCurrent(c.href))
+              );
+              const isExpanded =
+                expandedMobileGroup === item.href ||
+                (expandedMobileGroup === null && childActive);
+
+              return (
+                <div key={item.href} className="space-y-0.5">
+                  {hasChildren ? (
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() =>
+                        setExpandedMobileGroup(isExpanded ? "" : item.href)
+                      }
+                      className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                        active || childActive
+                          ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] font-semibold"
+                          : "hover:bg-[var(--church-secondary)]/70 text-[var(--church-fg)]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon className="w-4 h-4 shrink-0 opacity-85" aria-hidden="true" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      onClick={closeDrawer}
+                      aria-current={active ? "page" : undefined}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                        active
+                          ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] font-semibold"
+                          : "hover:bg-[var(--church-secondary)]/70 text-[var(--church-fg)]"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0 opacity-85" aria-hidden="true" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  )}
+
+                  {hasChildren && isExpanded && (
+                    <div className="ml-5 pl-3 border-l border-[var(--church-border)] space-y-0.5 py-1">
+                      <Link
+                        href={item.href}
+                        onClick={closeDrawer}
+                        aria-current={active ? "page" : undefined}
+                        className={`block px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                          active
+                            ? "bg-[var(--church-secondary)] text-[var(--church-primary)] font-semibold"
+                            : "text-[var(--church-muted)] hover:text-[var(--church-fg)] hover:bg-[var(--church-secondary)]/50"
+                        }`}
+                      >
+                        {item.label} Overview
+                      </Link>
+                      {item.children!.map((child) => {
+                        const cActive = isCurrent(child.href);
+                        return (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={closeDrawer}
+                            aria-current={cActive ? "page" : undefined}
+                            className={`block px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                              cActive
+                                ? "bg-[var(--church-secondary)] text-[var(--church-primary)] font-semibold"
+                                : "text-[var(--church-muted)] hover:text-[var(--church-fg)] hover:bg-[var(--church-secondary)]/50"
+                            }`}
+                          >
+                            {child.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* Compact Sticky Drawer Footer */}
+          <div className="p-3.5 border-t border-[var(--church-border)] bg-[var(--church-secondary)]/30 space-y-2.5 shrink-0">
+            <Link
+              href={navigation.primaryCta.href}
+              onClick={closeDrawer}
+              className="church-btn-primary w-full py-2.5 text-xs font-semibold flex items-center justify-center gap-2"
+            >
+              <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+              {navigation.primaryCta.label}
+            </Link>
+
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--church-muted)] px-0.5">
+              <a
+                href={`tel:${identity.phone.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-1 hover:text-[var(--church-primary)] truncate"
+              >
+                <Phone className="w-3 h-3 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
+                <span className="truncate">{identity.phone}</span>
+              </a>
+              <Link
+                href="/visit"
+                onClick={closeDrawer}
+                className="inline-flex items-center gap-1 hover:text-[var(--church-primary)] shrink-0"
+              >
+                <MapPin className="w-3 h-3 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
+                <span>Directions</span>
+              </Link>
+            </div>
+          </div>
+        </aside>
+      </div>
     </>
   );
 }

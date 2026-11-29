@@ -174,10 +174,10 @@ a:focus-visible {
 
 @keyframes church-marquee {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -185,11 +185,26 @@ a:focus-visible {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: church-marquee 28s linear infinite;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  contain: layout style paint;
+  -webkit-font-smoothing: antialiased;
+  animation: church-marquee 45s linear infinite;
 }
 
-.church-marquee-track:hover {
-  animation-play-state: paused;
+.church-logo-3d {
+  color: var(--church-primary);
+  text-shadow:
+    0 1px 0 #c9d8eb,
+    0 2px 0 #9ab3d4,
+    0 3px 0 rgba(30, 58, 95, 0.25),
+    0 4px 8px rgba(30, 58, 95, 0.18);
+}
+
+@media (hover: hover) {
+  .church-marquee-track:hover {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes church-live-pulse {
@@ -236,9 +251,82 @@ a:focus-visible {
   animation: church-ken-burns-b 6s linear infinite alternate;
 }
 
+@keyframes church-hero-word-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes church-hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes church-hero-glow {
+  0% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes church-hero-accent-float {
+  0% {
+    color: #fde68a;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    color: #f59e0b;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.church-hero-eyebrow {
+  animation: church-hero-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+
+.church-hero-word {
+  display: inline-block;
+  animation: church-hero-word-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.church-hero-word-accent {
+  display: inline-block;
+  animation:
+    church-hero-word-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both,
+    church-hero-accent-float 2.6s ease-in-out 0.9s infinite alternate;
+}
+
+.church-hero-title-glow {
+  animation: church-hero-glow 3.2s ease-in-out infinite alternate;
+}
+
+.church-hero-subtitle {
+  animation: church-hero-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .church-ken-burns-a,
-  .church-ken-burns-b {
+  .church-ken-burns-b,
+  .church-hero-eyebrow,
+  .church-hero-word,
+  .church-hero-word-accent,
+  .church-hero-title-glow,
+  .church-hero-subtitle {
     animation: none;
   }
   .church-btn-live {

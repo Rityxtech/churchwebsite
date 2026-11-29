@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { churchConfig } from "@/config/church.config";
 import { SiteHeader } from "./SiteHeader";
@@ -8,6 +9,19 @@ import { MobileBottomNav } from "./MobileBottomNav";
 import { FloatingSidebarDrawer, SidebarContent } from "./SiteSidebar";
 
 const STORAGE_KEY = "church_sidebar_collapsed";
+const AUTH_PATHS = new Set([
+  "/ministries/login",
+  "/ministries/register",
+  "/ministries/forgot-password",
+  "/ministries/reset-password",
+  "/admin/login",
+]);
+
+function ConditionalFooter() {
+  const pathname = usePathname();
+  if (AUTH_PATHS.has(pathname)) return null;
+  return <SiteFooter />;
+}
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -33,7 +47,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     sidebarVariant === "left-rail" || sidebarVariant === "right-quicklinks";
 
   return (
-    <div className={`min-h-screen flex flex-col ${hasMobileBottomNav ? "pb-16 md:pb-0" : ""}`}>
+    <div className={`min-h-screen flex flex-col ${hasMobileBottomNav ? "pb-14 md:pb-0" : ""}`}>
       <Suspense fallback={<div className="h-14 border-b border-[var(--church-border)]" />}>
         <SiteHeader onOpenSidebar={() => setSidebarOpen(true)} />
       </Suspense>
@@ -85,7 +99,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </Suspense>
       )}
 
-      <SiteFooter />
+      <Suspense fallback={null}>
+        <ConditionalFooter />
+      </Suspense>
       {hasMobileBottomNav && (
         <Suspense fallback={null}>
           <MobileBottomNav />

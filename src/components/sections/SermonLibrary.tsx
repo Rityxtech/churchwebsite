@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Play,
   Headphones,
@@ -9,11 +9,39 @@ import {
   X,
   Video,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
 } from "lucide-react";
-import { CustomSelect } from "@/components/ui/CustomSelect";
+import { Pagination } from "@/components/ui/Pagination";
 import type { SermonRecord } from "@/lib/data";
 
 type MediaKind = "all" | "video" | "audio" | "article";
+
+const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"] as const;
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+const SHORT_MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+] as const;
+
+function toUtcDateKey(d: Date | string): string {
+  const date = typeof d === "string" ? new Date(d) : d;
+  if (Number.isNaN(date.getTime())) return "";
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function formatDateKeyLabel(key: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  if (!y || !m || !d) return key;
+  return `${SHORT_MONTHS[m - 1]} ${d}, ${y}`;
+}
 
 function getMediaKind(sermon: SermonRecord): "video" | "audio" | "article" {
   if (sermon.videoUrl) return "video";
@@ -40,33 +68,109 @@ export function SermonLibrary({
 }) {
   const [query, setQuery] = useState("");
   const [format, setFormat] = useState<MediaKind>("all");
-  const [seriesFilter, setSeriesFilter] = useState("All Series");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
+  const [selectedMonthOnly, setSelectedMonthOnly] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
+  const [viewYear, setViewYear] = useState<number>(2026);
+  const [viewMonth, setViewMonth] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const [selected, setSelected] = useState<SermonRecord | null>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
+  const calendarRef = useRef<HTMLDivElement>(null);
 
-  const seriesOptions = useMemo(() => {
-    const unique = Array.from(
-      new Set(sermons.map((s) => s.series).filter((s): s is string => Boolean(s)))
-    );
-    return ["All Series", ...unique];
+  useEffect(() => {
+    const now = new Date();
+    setViewYear(now.getFullYear());
+    setViewMonth(now.getMonth());
+  }, []);
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (!calendarRef.current?.contains(e.target as Node)) {
+        setCalendarOpen(false);
+        setShowMonthPicker(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setCalendarOpen(false);
+        setShowMonthPicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [calendarOpen]);
+
+  const sermonDateKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of sermons) {
+      const k = toUtcDateKey(s.preachedAt);
+      if (k) set.add(k);
+    }
+    return set;
   }, [sermons]);
+
+  const calendarCells = useMemo(() => {
+    const firstDay = new Date(Date.UTC(viewYear, viewMonth, 1)).getUTCDay();
+    const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
+    const cells: (number | null)[] = [];
+    for (let i = 0; i < firstDay; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return cells;
+  }, [viewMonth, viewYear]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return sermons.filter((s) => {
       if (format !== "all" && getMediaKind(s) !== format) return false;
-      if (seriesFilter !== "All Series" && s.series !== seriesFilter) return false;
+      if (selectedDateKey) {
+        if (toUtcDateKey(s.preachedAt) !== selectedDateKey) return false;
+      } else if (selectedMonthOnly) {
+        const d = new Date(s.preachedAt);
+        if (d.getUTCFullYear() !== viewYear || d.getUTCMonth() !== viewMonth) return false;
+      }
       if (q) {
         const hay = `${s.title} ${s.preacher} ${s.series || ""} ${s.description}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [format, query, seriesFilter, sermons]);
+  }, [format, query, selectedDateKey, selectedMonthOnly, sermons, viewMonth, viewYear]);
 
-  const visibleItems = filtered.slice(0, visibleCount);
-  const hasMore = visibleCount < filtered.length;
+  const dateFilterLabel = selectedDateKey
+    ? formatDateKeyLabel(selectedDateKey)
+    : selectedMonthOnly
+      ? `${SHORT_MONTHS[viewMonth]} ${viewYear}`
+      : "Any Date";
+
+  const goPrevMonth = () => {
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear((y) => y - 1);
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+  };
+
+  const goNextMonth = () => {
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear((y) => y + 1);
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+  };
+
+  const visibleItems = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
 
   const openModal = (sermon: SermonRecord) => {
     setSelected(sermon);
@@ -79,58 +183,255 @@ export function SermonLibrary({
   };
 
   return (
-    <section className="church-section">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <section className="py-5 md:py-7 px-4 md:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-5">
         {/* Header + Scalable Search & Filter Controls */}
-        <div className="space-y-4 border-b border-[var(--church-border)] pb-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)]">
-                Media & Teachings Archive
-              </p>
-              <h1 className="font-heading text-3xl sm:text-4xl font-bold">{title}</h1>
-              <p className="text-sm text-[var(--church-muted)] mt-1">{subtitle}</p>
-            </div>
-            <p className="text-xs font-medium text-[var(--church-muted)] shrink-0">
-              Showing {visibleItems.length} of {filtered.length} teachings
+        <div className="space-y-3.5 border-b border-[var(--church-border)] pb-4">
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)]">
+              Media &amp; Teachings Archive
             </p>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">
+              {title}
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--church-muted)]">{subtitle}</p>
           </div>
 
-          <search className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <div className="md:col-span-5 relative">
-              <Search
-                className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setVisibleCount(PAGE_SIZE);
-                }}
-                placeholder="Search sermons, preachers, or topics..."
-                aria-label="Search sermons"
-                className="church-input !min-h-[42px] !py-2 !pl-10 text-sm"
-              />
-            </div>
+          <search className="grid grid-cols-12 gap-2.5 items-center">
+            <div ref={calendarRef} className="col-span-12 md:col-span-8 relative">
+              <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+                <div className="relative flex-1 min-w-0">
+                  <Search
+                    className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="Search sermons..."
+                    aria-label="Search sermons"
+                    className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                      query ? "pr-8" : "pr-2"
+                    }`}
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery("");
+                        setCurrentPage(1);
+                      }}
+                      aria-label="Clear search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
 
-            <div className="md:col-span-3">
-              <CustomSelect
-                value={seriesFilter}
-                onChange={(val) => {
-                  setSeriesFilter(val);
-                  setVisibleCount(PAGE_SIZE);
-                }}
-                options={seriesOptions}
-                className="!min-h-[42px] !py-2 text-sm"
-              />
+                <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0 flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={calendarOpen}
+                    onClick={() => {
+                      setCalendarOpen((prev) => !prev);
+                      setShowMonthPicker(false);
+                    }}
+                    className={`h-[30px] px-2 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                      selectedDateKey || selectedMonthOnly
+                        ? "text-[var(--church-primary)]"
+                        : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                    }`}
+                  >
+                    <Calendar className="w-3.5 h-3.5 text-[var(--church-accent)] shrink-0" aria-hidden="true" />
+                    <span className="whitespace-nowrap">{dateFilterLabel}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                        calendarOpen ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {(selectedDateKey || selectedMonthOnly) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDateKey(null);
+                        setSelectedMonthOnly(false);
+                        setCurrentPage(1);
+                      }}
+                      aria-label="Clear date filter"
+                      className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                    >
+                      <X className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Embedded Calendar Popover */}
+              {calendarOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Filter sermons by date"
+                  className="absolute right-0 top-[calc(100%+6px)] z-40 w-[min(20rem,calc(100vw-2rem))] rounded-[var(--church-radius)] border border-[var(--church-border)] bg-[var(--church-surface)] p-3.5 shadow-xl space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={goPrevMonth}
+                      aria-label="Previous month"
+                      className="w-7 h-7 rounded-md border border-[var(--church-border)] inline-flex items-center justify-center hover:bg-[var(--church-secondary)]"
+                    >
+                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowMonthPicker((p) => !p)}
+                      className="px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1 hover:bg-[var(--church-secondary)]"
+                    >
+                      <span>{MONTH_NAMES[viewMonth]} {viewYear}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform ${showMonthPicker ? "rotate-180" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={goNextMonth}
+                      aria-label="Next month"
+                      className="w-7 h-7 rounded-md border border-[var(--church-border)] inline-flex items-center justify-center hover:bg-[var(--church-secondary)]"
+                    >
+                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {showMonthPicker ? (
+                    <div className="space-y-2.5 pt-1">
+                      <div className="flex items-center justify-between px-1">
+                        <button
+                          type="button"
+                          onClick={() => setViewYear((y) => y - 1)}
+                          aria-label="Previous year"
+                          className="w-7 h-7 rounded-md border border-[var(--church-border)] inline-flex items-center justify-center hover:bg-[var(--church-secondary)]"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <span className="text-xs font-bold tabular-nums">{viewYear}</span>
+                        <button
+                          type="button"
+                          onClick={() => setViewYear((y) => y + 1)}
+                          aria-label="Next year"
+                          className="w-7 h-7 rounded-md border border-[var(--church-border)] inline-flex items-center justify-center hover:bg-[var(--church-secondary)]"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {SHORT_MONTHS.map((mName, idx) => (
+                          <button
+                            key={mName}
+                            type="button"
+                            onClick={() => {
+                              setViewMonth(idx);
+                              setShowMonthPicker(false);
+                            }}
+                            className={`py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                              viewMonth === idx
+                                ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
+                                : "hover:bg-[var(--church-secondary)] text-[var(--church-fg)]"
+                            }`}
+                          >
+                            {mName}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-7 text-center text-[11px] font-bold text-[var(--church-muted)]">
+                        {WEEKDAYS.map((w, i) => (
+                          <span key={i} className="py-1">
+                            {w}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="grid grid-cols-7 gap-1 text-center">
+                        {calendarCells.map((day, idx) => {
+                          if (!day) return <span key={`empty-${idx}`} />;
+                          const key = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                          const hasSermon = sermonDateKeys.has(key);
+                          const isSelected = selectedDateKey === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => {
+                                setSelectedDateKey(isSelected ? null : key);
+                                setSelectedMonthOnly(false);
+                                setCurrentPage(1);
+                                setCalendarOpen(false);
+                              }}
+                              className={`relative h-8 rounded-md text-xs font-medium inline-flex items-center justify-center transition-colors ${
+                                isSelected
+                                  ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] font-bold"
+                                  : hasSermon
+                                    ? "bg-[var(--church-secondary)] text-[var(--church-primary)] font-bold hover:bg-[var(--church-accent)]/20"
+                                    : "hover:bg-[var(--church-secondary)] text-[var(--church-fg)]"
+                              }`}
+                            >
+                              {day}
+                              {hasSermon && !isSelected && (
+                                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[var(--church-accent)]" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  <div className="pt-2 border-t border-[var(--church-border)] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDateKey(null);
+                        setSelectedMonthOnly(true);
+                        setCurrentPage(1);
+                        setCalendarOpen(false);
+                      }}
+                      className="text-xs font-semibold text-[var(--church-primary)] hover:underline"
+                    >
+                      Filter {SHORT_MONTHS[viewMonth]} {viewYear}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDateKey(null);
+                        setSelectedMonthOnly(false);
+                        setCurrentPage(1);
+                        setCalendarOpen(false);
+                      }}
+                      className="text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                    >
+                      Any Date
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div
               role="tablist"
               aria-label="Filter by media type"
-              className="md:col-span-4 inline-flex items-center justify-between gap-1 p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)]"
+              className="col-span-12 md:col-span-4 inline-flex items-center justify-between gap-1 p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)]"
             >
               {(
                 [
@@ -147,7 +448,7 @@ export function SermonLibrary({
                   type="button"
                   onClick={() => {
                     setFormat(tab.id);
-                    setVisibleCount(PAGE_SIZE);
+                    setCurrentPage(1);
                   }}
                   className={`flex-1 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                     format === tab.id
@@ -256,17 +557,12 @@ export function SermonLibrary({
           </div>
         )}
 
-        {hasMore && (
-          <div className="flex justify-center pt-2">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-              className="church-btn-primary px-6 py-2.5 text-sm font-semibold"
-            >
-              Load More Teachings ({filtered.length - visibleCount} remaining)
-            </button>
-          </div>
-        )}
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       {/* Native In-Page Media Player / Reader Modal */}

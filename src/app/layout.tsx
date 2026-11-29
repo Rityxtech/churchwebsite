@@ -7,6 +7,12 @@ import { allFontVariables, buildThemeCssVariables } from "@/lib/theme";
 export const metadata: Metadata = {
   title: `${churchConfig.identity.name} | ${churchConfig.identity.tagline}`,
   description: churchConfig.identity.description,
+  icons: churchConfig.identity.logoUrl
+    ? {
+        icon: churchConfig.identity.logoUrl,
+        apple: churchConfig.identity.logoUrl,
+      }
+    : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

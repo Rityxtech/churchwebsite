@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function Pagination({
@@ -16,6 +17,22 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const start = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const end = Math.min(currentPage * pageSize, totalItems);
+
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [currentPage]);
+
+  const handlePageChange = (page: number) => {
+    onPageChange(page);
+  };
 
   const pages: (number | "ellipsis")[] = [];
   if (totalPages <= 7) {
@@ -48,7 +65,7 @@ export function Pagination({
         <button
           type="button"
           disabled={currentPage <= 1}
-          onClick={() => onPageChange(currentPage - 1)}
+          onClick={() => handlePageChange(currentPage - 1)}
           className="px-2.5 py-1.5 rounded-md border border-[var(--church-border)] font-semibold inline-flex items-center gap-1 disabled:opacity-40 hover:bg-[var(--church-secondary)] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -65,7 +82,7 @@ export function Pagination({
               key={p}
               type="button"
               aria-current={p === currentPage ? "page" : undefined}
-              onClick={() => onPageChange(p)}
+              onClick={() => handlePageChange(p)}
               className={`min-w-[32px] h-8 px-2 rounded-md font-semibold transition-colors ${
                 p === currentPage
                   ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
@@ -80,7 +97,7 @@ export function Pagination({
         <button
           type="button"
           disabled={currentPage >= totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
+          onClick={() => handlePageChange(currentPage + 1)}
           className="px-2.5 py-1.5 rounded-md border border-[var(--church-border)] font-semibold inline-flex items-center gap-1 disabled:opacity-40 hover:bg-[var(--church-secondary)] transition-colors"
         >
           Next

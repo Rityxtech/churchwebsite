@@ -90,19 +90,29 @@ export function GallerySection({
     <section id="gallery" className="church-section">
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Header + Album Filter Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div className="space-y-1">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)] inline-flex items-center gap-1.5">
               <Camera className="w-3.5 h-3.5" aria-hidden="true" />
               Captured Moments
             </p>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold">{config.title}</h2>
-            {config.subtitle && (
-              <p className="text-sm text-[var(--church-muted)]">{config.subtitle}</p>
-            )}
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[var(--church-primary)] hover:underline whitespace-nowrap shrink-0"
+            >
+              Full Gallery <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold">{config.title}</h2>
+              {config.subtitle && (
+                <p className="text-sm text-[var(--church-muted)]">{config.subtitle}</p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
             <div
               role="tablist"
               aria-label="Filter gallery by album"
@@ -126,6 +136,7 @@ export function GallerySection({
               ))}
             </div>
           </div>
+        </div>
         </div>
 
         {/* Asymmetric Bento Mosaic Grid with Hover Caption Reveal */}
@@ -190,39 +201,29 @@ export function GallerySection({
             </button>
           ))}
         </div>
-
-        <div className="flex justify-end !mt-3">
-          <Link
-            href="/gallery"
-            className="church-btn-primary w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-between sm:justify-center gap-2 shadow-sm"
-          >
-            <span>Explore Full Photo &amp; Video Gallery</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        </div>
       </div>
 
-      {/* Interactive Lightbox Modal */}
+      {/* Interactive Lightbox Modal (Fullscreen on Mobile) */}
       <dialog
         ref={dialogRef}
         aria-label={currentItem?.title || "Gallery Lightbox"}
         onClick={(e) => {
           if (e.target === dialogRef.current) closeLightbox();
         }}
-        className="m-auto w-[min(56rem,94dvw)] rounded-[var(--church-radius)] bg-[#0d1117] text-white p-0 shadow-2xl backdrop:bg-black/80 overflow-hidden"
+        className="m-0 w-screen h-dvh max-w-none max-h-none rounded-none sm:m-auto sm:w-[min(56rem,94dvw)] sm:h-auto sm:rounded-[var(--church-radius)] bg-[#0d1117] text-white p-0 shadow-2xl backdrop:bg-black/85 overflow-hidden"
       >
         {currentItem && (
-          <div className="relative">
+          <div className="relative flex flex-col h-full sm:block">
             <button
               type="button"
               onClick={closeLightbox}
               aria-label="Close lightbox"
-              className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white inline-flex items-center justify-center border border-white/20"
+              className="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-black/65 hover:bg-black text-white inline-flex items-center justify-center border border-white/20"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
 
-            <div className="relative aspect-[16/10] bg-black flex items-center justify-center">
+            <div className="relative flex-1 min-h-0 sm:aspect-[16/10] bg-black flex items-center justify-center">
               {currentItem.mediaType === "video" ? (
                 <video src={currentItem.url} controls autoPlay className="w-full h-full object-contain" />
               ) : (

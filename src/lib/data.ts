@@ -271,6 +271,26 @@ const DEMO_SERVICES: ServiceRecord[] = [
     isSpecialEvent: true,
     eventDate: null,
   },
+  {
+    id: 6,
+    name: "Christmas Carol & Candlelight Night",
+    dayOfWeek: "Sunday, Dec 20",
+    timeRange: "5:00 PM – 7:30 PM",
+    location: "Main Sanctuary",
+    description: "An evening of carols, scripture, and candlelight worship.",
+    isSpecialEvent: true,
+    eventDate: new Date("2026-12-20T17:00:00Z"),
+  },
+  {
+    id: 7,
+    name: "Annual Thanksgiving & Harvest Sunday",
+    dayOfWeek: "Sunday, Oct 18",
+    timeRange: "9:00 AM – 12:00 PM",
+    location: "Main Sanctuary",
+    description: "Celebrating God's faithfulness and harvest together.",
+    isSpecialEvent: true,
+    eventDate: new Date("2026-10-18T09:00:00Z"),
+  },
 ];
 
 const DEMO_MESSAGES: MessageRecord[] = [
