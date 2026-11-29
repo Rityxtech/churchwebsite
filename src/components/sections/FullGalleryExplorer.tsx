@@ -151,27 +151,28 @@ export function FullGalleryExplorer({
       </section>
 
       {/* Main Scalable Gallery Browser */}
-      <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-5">
-          {/* Search + Embedded Media Type Filter + Density Controls */}
-          <div className="church-card p-3 space-y-2.5">
-            <div className="flex items-center gap-2.5">
-              <div className="church-input !p-0 !min-h-[42px] flex-1 min-w-0 flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
-                <div className="relative flex-1 min-w-0">
-                  <Search
-                    className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => handleQueryChange(e.target.value)}
-                    placeholder="Search photos..."
-                    aria-label="Search gallery media"
-                    className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
-                      query ? "pr-8" : "pr-2"
-                    }`}
-                  />
+      <section className="py-2.5 md:py-6 px-4 md:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-3 sm:space-y-4">
+          {/* Sticky Search + Embedded Media Type Filter + Album Bar */}
+          <div className="sticky top-14 z-30 -mx-4 md:-mx-6 lg:-mx-8 px-4 md:px-6 lg:px-8 py-1.5 sm:py-2 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)]">
+            <div className="church-card p-2 sm:p-3 flex flex-col gap-1.5 sm:gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="church-input !p-0 !min-h-[38px] sm:!min-h-[42px] flex-1 min-w-0 flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+                  <div className="relative flex-1 min-w-0">
+                    <Search
+                      className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(e) => handleQueryChange(e.target.value)}
+                      placeholder="Search photos..."
+                      aria-label="Search gallery media"
+                      className={`w-full min-w-0 bg-transparent py-1.5 sm:py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                        query ? "pr-8" : "pr-2"
+                      }`}
+                    />
                   {query && (
                     <button
                       type="button"
@@ -231,7 +232,7 @@ export function FullGalleryExplorer({
 
             {/* Scrollable Album Filter Bar */}
             {albums.length > 1 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[var(--church-border)]">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-[var(--church-border)]">
                 {albums.map((album) => {
                   const active = activeAlbum === album.name;
                   return (
@@ -239,7 +240,7 @@ export function FullGalleryExplorer({
                       key={album.name}
                       type="button"
                       onClick={() => handleAlbumChange(album.name)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors shrink-0 ${
+                      className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors shrink-0 ${
                         active
                           ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
                           : "bg-[var(--church-secondary)]/60 text-[var(--church-muted)] hover:text-[var(--church-fg)] hover:bg-[var(--church-secondary)]"
@@ -258,6 +259,7 @@ export function FullGalleryExplorer({
                 })}
               </div>
             )}
+            </div>
           </div>
 
           {/* Gallery Grid */}

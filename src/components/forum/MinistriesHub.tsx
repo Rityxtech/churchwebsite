@@ -216,8 +216,8 @@ export function MinistriesHub({
   return (
     <>
       {/* Compact Forum Header Bar */}
-      <section className="py-4 md:py-5 px-4 md:px-6 lg:px-8 bg-[var(--church-surface)] border-b border-[var(--church-border)]">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <section className="py-3 md:py-5 px-4 md:px-6 lg:px-8 bg-[var(--church-surface)] border-b border-[var(--church-border)]">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-3">
           <div className="min-w-0">
             <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">
               {title}
@@ -290,7 +290,7 @@ export function MinistriesHub({
       </section>
 
       {/* Real Discourse / Nairaland / Reddit-Style Scalable Forum Layout */}
-      <section className="py-4 md:py-6 px-4 md:px-6 lg:px-8">
+      <section className="py-2.5 md:py-6 px-4 md:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           {/* Left 3 Cols (Desktop Only): Categories / Groups Directory */}
           <aside className="hidden lg:block lg:col-span-3 space-y-4">
@@ -348,11 +348,12 @@ export function MinistriesHub({
           </aside>
 
           {/* Right 9 Cols: Interactive Topic Feed */}
-          <div className="lg:col-span-9 space-y-3">
-            {/* Unified Search + Searchable Group Dropdown + Type Filter + Sort Bar */}
-            <div className="church-card p-3 space-y-2.5">
+          <div className="lg:col-span-9 space-y-2.5 lg:space-y-3">
+            {/* Sticky Unified Search + Searchable Group Dropdown + Type Filter + Sort Bar */}
+            <div className="sticky top-14 z-30 -mx-4 px-4 py-1.5 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)] lg:static lg:mx-0 lg:p-0 lg:bg-transparent lg:backdrop-blur-none lg:border-b-0">
+              <div className="church-card p-2 lg:p-3 flex flex-col gap-1.5 lg:gap-2.5">
               {/* Row 1: Full-width Searchbox with Embedded Mobile Sort */}
-              <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+              <div className="church-input !p-0 !min-h-[38px] sm:!min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
                 <div className="relative flex-1 min-w-0">
                   <Search
                     className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -367,7 +368,7 @@ export function MinistriesHub({
                     }}
                     placeholder="Search topics..."
                     aria-label="Search forum topics"
-                    className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                    className={`w-full min-w-0 bg-transparent py-1.5 sm:py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
                       query ? "pr-8" : "pr-2"
                     }`}
                   />
@@ -405,8 +406,8 @@ export function MinistriesHub({
               </div>
 
               {/* Row 2 (Mobile): Searchable Group Dropdown + Topic Type Filter */}
-              <div className="lg:hidden space-y-2">
-                <div className="grid grid-cols-12 gap-2 items-center">
+              <div className="lg:hidden space-y-1.5">
+                <div className="grid grid-cols-12 gap-1.5 items-center">
                   <div className="col-span-7 min-w-0">
                     <GroupPicker
                       groups={groups}
@@ -430,25 +431,10 @@ export function MinistriesHub({
                         { value: "Prayer", label: "Prayer" },
                         { value: "Testimony", label: "Testimony" },
                       ]}
-                      className="!min-h-[40px] !py-1.5 text-xs font-semibold"
+                      className="!min-h-[36px] sm:!min-h-[40px] !py-1 sm:!py-1.5 text-xs font-semibold"
                     />
                   </div>
                 </div>
-                {selectedGroupId !== "all" && (() => {
-                  const activeGroup = groups.find((g) => g.id === selectedGroupId);
-                  if (!activeGroup) return null;
-                  return (
-                    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--church-secondary)]/60 text-xs">
-                      <span className="font-semibold truncate">{activeGroup.name}</span>
-                      <Link
-                        href={`/ministries/${activeGroup.slug}`}
-                        className="font-semibold text-[var(--church-accent)] hover:underline whitespace-nowrap shrink-0"
-                      >
-                        Open Group &amp; Rules →
-                      </Link>
-                    </div>
-                  );
-                })()}
               </div>
 
               {/* Desktop Row 2: Type Filter Pills + Desktop Sort Buttons */}
@@ -513,6 +499,7 @@ export function MinistriesHub({
                     <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" /> Unanswered
                   </button>
                 </div>
+              </div>
               </div>
             </div>
 

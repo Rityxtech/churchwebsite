@@ -135,11 +135,103 @@ export function MessagesSection({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            {!isFullPage && (
+              <div className="flex flex-wrap items-center gap-3">
+                <div
+                  role="tablist"
+                  aria-label="Filter messages by category"
+                  className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)] overflow-x-auto no-scrollbar max-w-full"
+                >
+                  {(
+                    [
+                      { id: "all", label: "All" },
+                      { id: "announcement", label: "Announcements" },
+                      { id: "devotional", label: "Devotionals" },
+                      { id: "pastoral_letter", label: "Letters" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      aria-selected={filter === tab.id}
+                      type="button"
+                      onClick={() => {
+                        setFilter(tab.id);
+                        setPage(1);
+                      }}
+                      className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                        filter === tab.id
+                          ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
+                          : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Sticky Search + Sort + Category Filter on /messages */}
+        {isFullPage && (
+          <div className="sticky top-14 z-30 -mx-4 md:-mx-6 lg:-mx-8 px-4 md:px-6 lg:px-8 py-1.5 sm:py-2 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)] flex flex-col md:flex-row md:items-center gap-1.5 sm:gap-3">
+            <div className="church-input !p-0 !min-h-[38px] sm:!min-h-[42px] flex-1 min-w-0 flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search messages..."
+                  aria-label="Search messages"
+                  className={`w-full min-w-0 bg-transparent py-1.5 sm:py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                    query ? "pr-8" : "pr-2"
+                  }`}
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setPage(1);
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
+                <CustomSelect
+                  id="messages-sort"
+                  value={sortOrder}
+                  onChange={(v) => {
+                    setSortOrder(v as SortOrder);
+                    setPage(1);
+                  }}
+                  className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+                  options={[
+                    { value: "newest", label: "Newest" },
+                    { value: "oldest", label: "Oldest" },
+                  ]}
+                />
+              </div>
+            </div>
+
             <div
               role="tablist"
               aria-label="Filter messages by category"
-              className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)] overflow-x-auto no-scrollbar max-w-full"
+              className="inline-flex items-center gap-1 p-0.5 sm:p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)] overflow-x-auto no-scrollbar max-w-full shrink-0"
             >
               {(
                 [
@@ -158,7 +250,7 @@ export function MessagesSection({
                     setFilter(tab.id);
                     setPage(1);
                   }}
-                  className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  className={`flex-1 md:flex-initial px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     filter === tab.id
                       ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
                       : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
@@ -169,62 +261,7 @@ export function MessagesSection({
               ))}
             </div>
           </div>
-        </div>
-
-        {/* Scalable Search + Embedded Sort inside Searchbox on /messages */}
-        {isFullPage && (
-          <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
-            <div className="relative flex-1 min-w-0">
-              <Search
-                className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search messages..."
-                aria-label="Search messages"
-                className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
-                  query ? "pr-8" : "pr-2"
-                }`}
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setPage(1);
-                  }}
-                  aria-label="Clear search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
-              <CustomSelect
-                id="messages-sort"
-                value={sortOrder}
-                onChange={(v) => {
-                  setSortOrder(v as SortOrder);
-                  setPage(1);
-                }}
-                className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
-                options={[
-                  { value: "newest", label: "Newest" },
-                  { value: "oldest", label: "Oldest" },
-                ]}
-              />
-            </div>
-          </div>
         )}
-        </div>
 
         {/* Scalable Grid on /messages vs Editorial Bulletin Layout on Home */}
         {items.length === 0 ? (

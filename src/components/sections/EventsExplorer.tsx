@@ -280,30 +280,32 @@ export function EventsExplorer({
       </section>
 
       {/* Main Scalable Calendar + Events Explorer */}
-      <section className="py-5 md:py-6 px-4 md:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-4">
-          {/* Top Search Bar */}
-          <div className="relative">
-            <Search
-              className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search services or events..."
-              aria-label="Search events"
-              className="church-input !min-h-[42px] !py-2 !pl-10 text-sm"
-            />
+      <section className="py-3 md:py-6 px-4 md:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-3 sm:space-y-4">
+          {/* Sticky Top Search Bar */}
+          <div className="sticky top-14 z-30 -mx-4 md:-mx-6 lg:-mx-8 px-4 md:px-6 lg:px-8 py-1.5 sm:py-2 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)]">
+            <div className="relative">
+              <Search
+                className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search services or events..."
+                aria-label="Search events"
+                className="church-input !min-h-[38px] sm:!min-h-[42px] !py-1.5 sm:!py-2 !pl-10 text-sm"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           {/* Interactive Month/Year Calendar (Backdate / Frontdate) */}
-          <aside className="lg:col-span-5 church-card p-4 sm:p-5 space-y-3.5 lg:sticky lg:top-20">
+          <aside className="lg:col-span-5 church-card p-4 sm:p-5 space-y-3.5 lg:sticky lg:top-32">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"

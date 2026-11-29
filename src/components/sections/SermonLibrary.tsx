@@ -184,22 +184,23 @@ export function SermonLibrary({
 
   return (
     <section className="py-5 md:py-7 px-4 md:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-5">
-        {/* Header + Scalable Search & Filter Controls */}
-        <div className="space-y-3.5 border-b border-[var(--church-border)] pb-4">
-          <div className="space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)]">
-              Media &amp; Teachings Archive
-            </p>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">
-              {title}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--church-muted)]">{subtitle}</p>
-          </div>
+      <div className="max-w-7xl mx-auto space-y-3 sm:space-y-4">
+        {/* Header */}
+        <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--church-accent)]">
+            Media &amp; Teachings Archive
+          </p>
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">
+            {title}
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--church-muted)]">{subtitle}</p>
+        </div>
 
-          <search className="grid grid-cols-12 gap-2.5 items-center">
+        {/* Sticky Search & Filter Controls */}
+        <div className="sticky top-14 z-30 -mx-4 md:-mx-6 lg:-mx-8 px-4 md:px-6 lg:px-8 py-1.5 sm:py-2 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)]">
+          <search className="grid grid-cols-12 gap-1.5 sm:gap-2.5 items-center">
             <div ref={calendarRef} className="col-span-12 md:col-span-8 relative">
-              <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+              <div className="church-input !p-0 !min-h-[38px] sm:!min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
                 <div className="relative flex-1 min-w-0">
                   <Search
                     className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -214,7 +215,7 @@ export function SermonLibrary({
                     }}
                     placeholder="Search sermons..."
                     aria-label="Search sermons"
-                    className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+                    className={`w-full min-w-0 bg-transparent py-1.5 sm:py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
                       query ? "pr-8" : "pr-2"
                     }`}
                   />
@@ -431,7 +432,7 @@ export function SermonLibrary({
             <div
               role="tablist"
               aria-label="Filter by media type"
-              className="col-span-12 md:col-span-4 inline-flex items-center justify-between gap-1 p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)]"
+              className="col-span-12 md:col-span-4 inline-flex items-center justify-between gap-1 p-0.5 sm:p-1 rounded-full bg-[var(--church-surface)] border border-[var(--church-border)]"
             >
               {(
                 [
@@ -450,7 +451,7 @@ export function SermonLibrary({
                     setFormat(tab.id);
                     setCurrentPage(1);
                   }}
-                  className={`flex-1 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  className={`flex-1 py-1 sm:py-1.5 rounded-full text-xs font-semibold transition-colors ${
                     format === tab.id
                       ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)]"
                       : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"

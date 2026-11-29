@@ -116,6 +116,47 @@ export default function PrayerPage() {
     }
   };
 
+  const searchFilterBar = (
+    <div className="church-input !p-0 !min-h-[38px] sm:!min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+      <div className="relative flex-1 min-w-0">
+        <Search
+          className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          placeholder="Search testimonies..."
+          aria-label="Search testimonies"
+          className={`w-full min-w-0 bg-transparent py-1.5 sm:py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+            query ? "pr-8" : "pr-2"
+          }`}
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => handleSearchChange("")}
+            aria-label="Clear search"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
+        <CustomSelect
+          id="prayer-filter-category"
+          value={activeTab}
+          onChange={(v) => handleFilterChange(v as (typeof FILTER_TABS)[number])}
+          className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+          options={[...FILTER_TABS]}
+        />
+      </div>
+    </div>
+  );
+
   return (
     <SiteShell>
       {/* Compact Consistent Page Header */}
@@ -136,45 +177,49 @@ export default function PrayerPage() {
       </section>
 
       {/* Main Scalable 12-Col Layout */}
-      <section className="py-4 md:py-6 px-4 md:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
-          {/* Mobile Segmented Switcher: Testimonies vs Submit Prayer */}
-          <div
-            role="tablist"
-            aria-label="Prayer wall sections"
-            className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-[var(--church-radius)] bg-[var(--church-secondary)] border border-[var(--church-border)]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobileView === "testimonies"}
-              onClick={() => setMobileView("testimonies")}
-              className={`py-2 px-3 rounded-[calc(var(--church-radius)-2px)] text-xs font-semibold transition-colors ${
-                mobileView === "testimonies"
-                  ? "bg-[var(--church-surface)] text-[var(--church-primary)] shadow-xs"
-                  : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
-              }`}
+      <section className="py-2 md:py-6 px-4 md:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-2.5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+          {/* Mobile Sticky Switcher + Search/Filter Bar */}
+          <div className="lg:hidden sticky top-14 z-30 -mx-4 md:-mx-6 px-4 md:px-6 py-1.5 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)] space-y-1.5">
+            <div
+              role="tablist"
+              aria-label="Prayer wall sections"
+              className="grid grid-cols-2 gap-1 p-0.5 rounded-[var(--church-radius)] bg-[var(--church-secondary)] border border-[var(--church-border)]"
             >
-              Testimonies ({filteredTestimonies.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobileView === "submit"}
-              onClick={() => setMobileView("submit")}
-              className={`py-2 px-3 rounded-[calc(var(--church-radius)-2px)] text-xs font-semibold transition-colors ${
-                mobileView === "submit"
-                  ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] shadow-xs"
-                  : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
-              }`}
-            >
-              Submit Prayer
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileView === "testimonies"}
+                onClick={() => setMobileView("testimonies")}
+                className={`py-1.5 px-3 rounded-[calc(var(--church-radius)-2px)] text-xs font-semibold transition-colors ${
+                  mobileView === "testimonies"
+                    ? "bg-[var(--church-surface)] text-[var(--church-primary)] shadow-xs"
+                    : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                }`}
+              >
+                Testimonies ({filteredTestimonies.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileView === "submit"}
+                onClick={() => setMobileView("submit")}
+                className={`py-1.5 px-3 rounded-[calc(var(--church-radius)-2px)] text-xs font-semibold transition-colors ${
+                  mobileView === "submit"
+                    ? "bg-[var(--church-primary)] text-[var(--church-primary-fg)] shadow-xs"
+                    : "text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+                }`}
+              >
+                Submit Prayer
+              </button>
+            </div>
+
+            {mobileView === "testimonies" && searchFilterBar}
           </div>
 
           {/* Left 7 Cols: Searchable, Filterable & Paginated Testimonies */}
           <div
-            className={`lg:col-span-7 space-y-3 sm:space-y-4 ${
+            className={`lg:col-span-7 space-y-2.5 sm:space-y-4 ${
               mobileView === "testimonies" ? "block" : "hidden lg:block"
             }`}
           >
@@ -188,45 +233,8 @@ export default function PrayerPage() {
               </span>
             </div>
 
-            {/* Unified Search + Embedded Category Filter */}
-            <div className="church-input !p-0 !min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
-              <div className="relative flex-1 min-w-0">
-                <Search
-                  className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Search testimonies..."
-                  aria-label="Search testimonies"
-                  className={`w-full min-w-0 bg-transparent py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
-                    query ? "pr-8" : "pr-2"
-                  }`}
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => handleSearchChange("")}
-                    aria-label="Clear search"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
-                  >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-
-              <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
-                <CustomSelect
-                  id="prayer-filter-category"
-                  value={activeTab}
-                  onChange={(v) => handleFilterChange(v as (typeof FILTER_TABS)[number])}
-                  className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
-                  options={[...FILTER_TABS]}
-                />
-              </div>
-            </div>
+            {/* Desktop Search + Embedded Category Filter */}
+            <div className="hidden lg:block">{searchFilterBar}</div>
 
             {/* Testimonies Grid */}
             {paginatedTestimonies.length === 0 ? (
@@ -242,7 +250,48 @@ export default function PrayerPage() {
                   {paginatedTestimonies.map((t) => {
                     const isAmen = Boolean(amenMap[t.name]);
                     const count = t.baseAmen + (isAmen ? 1 : 0);
-                    return (
+                    const searchFilterBar = (
+    <div className="church-input !p-0 !min-h-[38px] sm:!min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
+      <div className="relative flex-1 min-w-0">
+        <Search
+          className="w-4 h-4 text-[var(--church-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          placeholder="Search testimonies..."
+          aria-label="Search testimonies"
+          className={`w-full min-w-0 bg-transparent py-1.5 sm:py-2 pl-10 text-sm text-[var(--church-fg)] placeholder:text-[var(--church-muted)] focus:outline-none ${
+            query ? "pr-8" : "pr-2"
+          }`}
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => handleSearchChange("")}
+            aria-label="Clear search"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[var(--church-muted)] hover:text-[var(--church-fg)]"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <div className="border-l border-[var(--church-border)] pl-1 pr-1.5 shrink-0">
+        <CustomSelect
+          id="prayer-filter-category"
+          value={activeTab}
+          onChange={(v) => handleFilterChange(v as (typeof FILTER_TABS)[number])}
+          className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+          options={[...FILTER_TABS]}
+        />
+      </div>
+    </div>
+  );
+
+  return (
                       <article
                         key={t.name}
                         className="church-card p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:border-[var(--church-accent)] transition-colors"

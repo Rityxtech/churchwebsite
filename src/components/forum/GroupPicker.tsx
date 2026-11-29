@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -85,7 +86,7 @@ export function GroupPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="church-input !min-h-[40px] !py-1.5 text-xs sm:text-sm flex items-center justify-between gap-2 text-left cursor-pointer"
+        className="church-input !min-h-[36px] sm:!min-h-[40px] !py-1 sm:!py-1.5 text-xs sm:text-sm flex items-center justify-between gap-2 text-left cursor-pointer"
       >
         <span className="inline-flex items-center gap-1.5 min-w-0">
           <FolderKanban
@@ -102,16 +103,18 @@ export function GroupPicker({
         />
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[1px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Browse ministry groups"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[1px]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Browse ministry groups"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setOpen(false);
+            }}
+          >
           <div className="h-full w-full sm:w-[min(28rem,92vw)] bg-[var(--church-surface)] text-[var(--church-fg)] sm:border-l border-[var(--church-border)] shadow-2xl flex flex-col">
             {/* Drawer Header */}
             <div className="px-4 py-2.5 border-b border-[var(--church-border)] flex items-center justify-between gap-3 shrink-0">
@@ -296,8 +299,9 @@ export function GroupPicker({
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

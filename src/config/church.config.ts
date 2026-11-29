@@ -468,7 +468,7 @@ export const churchConfig: ChurchConfig = {
     },
     ministries: {
       title: "Ministries & Life Groups",
-      subtitle: "Church is better together. Find a community where you can grow, belong, and serve.",
+      subtitle: "Connect, grow, and serve together in faith.",
       items: [
         {
           name: "NextGen Kids & Teens",
