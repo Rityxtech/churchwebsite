@@ -6,6 +6,7 @@ import { churchConfig } from "@/config/church.config";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { MobileBottomNav } from "./MobileBottomNav";
+import { RouteLoader } from "./RouteLoader";
 import { FloatingSidebarDrawer, SidebarContent } from "./SiteSidebar";
 
 const STORAGE_KEY = "church_sidebar_collapsed";
@@ -107,6 +108,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <MobileBottomNav />
         </Suspense>
       )}
+      <Suspense fallback={null}>
+        <RouteLoader />
+      </Suspense>
     </div>
   );
 }
