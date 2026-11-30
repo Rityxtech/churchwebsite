@@ -178,6 +178,20 @@ export const houseFellowships = pgTable("house_fellowships", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const feedbackSubmissions = pgTable("feedback_submissions", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  feedbackType: text("feedback_type").notNull(),
+  area: text("area").notNull(),
+  parishSlug: text("parish_slug"),
+  parishName: text("parish_name"),
+  pageUrl: text("page_url"),
+  message: text("message").notNull(),
+  status: text("status").notNull().default("new"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const auditLogs = pgTable("audit_logs", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),

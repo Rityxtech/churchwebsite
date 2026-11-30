@@ -363,7 +363,14 @@ export const churchConfig: ChurchConfig = {
         ],
       },
       { label: "Prayer", href: "/prayer" },
-      { label: "Contact", href: "/contact" },
+      {
+        label: "Contact",
+        href: "/contact",
+        children: [
+          { label: "Contact Church Office", href: "/contact", description: "Reach our pastoral & admin team" },
+          { label: "Platform Feedback", href: "/feedback", description: "Report an issue, suggest ideas, or ask" },
+        ],
+      },
     ],
     primaryCta: { label: "Give Online", href: "/give" },
     secondaryCta: { label: "Watch Live", href: "/live" },
@@ -379,6 +386,7 @@ export const churchConfig: ChurchConfig = {
       { label: "Ministries & Groups", href: "/ministries" },
       { label: "Prayer & Testimonies", href: "/prayer" },
       { label: "Tithes & Offerings", href: "/give" },
+      { label: "Feedback & Ideas", href: "/feedback" },
       { label: "Contact & Map", href: "/contact" },
     ],
     prayerLine: "+234 800 555 0199",
