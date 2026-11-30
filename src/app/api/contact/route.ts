@@ -9,6 +9,8 @@ const contactSchema = z.object({
   phone: z.string().trim().max(40).optional(),
   subject: z.string().trim().min(2).max(120),
   message: z.string().trim().min(5).max(2000),
+  parishSlug: z.string().trim().max(120).optional().nullable(),
+  parishName: z.string().trim().max(160).optional().nullable(),
   isPrayerRequest: z.boolean().optional(),
 });
 
@@ -31,6 +33,8 @@ export async function POST(request: Request) {
         phone: parsed.data.phone || null,
         subject: parsed.data.subject,
         message: parsed.data.message,
+        parishSlug: parsed.data.parishSlug || null,
+        parishName: parsed.data.parishName || null,
         isPrayerRequest: Boolean(parsed.data.isPrayerRequest),
       });
     }

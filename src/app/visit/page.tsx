@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   MapPin,
   CalendarCheck,
@@ -18,6 +18,11 @@ import { SiteShell } from "@/components/layout/SiteShell";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { LocationMapSection } from "@/components/sections/LocationMapSection";
 import { churchConfig } from "@/config/church.config";
+import {
+  DEMO_PARISHES,
+  HOME_PARISH_STORAGE_KEY,
+  type StoredHomeParish,
+} from "@/lib/parishes-data";
 
 const EXPECTATION_ICONS = [Coffee, Baby, BookOpen, Sparkles];
 
@@ -33,10 +38,44 @@ export default function VisitPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [parishSlug, setParishSlug] = useState("general");
   const [serviceChoice, setServiceChoice] = useState(serviceOptions[0]);
   const [guests, setGuests] = useState("1 Adult");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get("parish");
+      if (fromUrl && DEMO_PARISHES.some((p) => p.slug === fromUrl)) {
+        setParishSlug(fromUrl);
+        return;
+      }
+      const raw = window.localStorage.getItem(HOME_PARISH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoredHomeParish;
+        if (parsed?.slug && DEMO_PARISHES.some((p) => p.slug === parsed.slug)) {
+          setParishSlug(parsed.slug);
+        }
+      }
+    } catch {
+      // ignore storage/url errors
+    }
+  }, []);
+
+  const selectedParish =
+    parishSlug === "general"
+      ? null
+      : DEMO_PARISHES.find((p) => p.slug === parishSlug) ?? null;
+
+  const parishOptions = [
+    { value: "general", label: "Provincial HQ / Main Sanctuary" },
+    ...DEMO_PARISHES.map((p) => ({
+      value: p.slug,
+      label: `${p.name} (${p.city})`,
+    })),
+  ];
 
   const fullAddress = `${identity.address}, ${identity.cityCountry}`;
   const mapSrc =
@@ -55,8 +94,10 @@ export default function VisitPage() {
           name,
           email,
           phone,
+          parishSlug: selectedParish?.slug ?? null,
+          parishName: selectedParish?.name ?? null,
           subject: `Plan a Visit RSVP (${serviceChoice} • ${guests})`,
-          message: `${name} plans to attend ${serviceChoice} (${guests}). Phone: ${phone || "N/A"}`,
+          message: `${name} plans to attend ${serviceChoice} (${guests})${selectedParish ? ` at ${selectedParish.name}` : ""}. Phone: ${phone || "N/A"}`,
           isPrayerRequest: false,
         }),
       });
@@ -186,6 +227,19 @@ export default function VisitPage() {
               <p className="text-xs text-[var(--church-muted)] mt-0.5 truncate">
                 Let us know you’re coming so our team can welcome you.
               </p>
+            </div>
+
+            <div>
+              <label htmlFor="visit-parish" className="block text-xs font-semibold mb-1">
+                Which Parish?
+              </label>
+              <CustomSelect
+                id="visit-parish"
+                value={parishSlug}
+                onChange={setParishSlug}
+                options={parishOptions}
+                className="!min-h-[42px] !py-2 text-sm"
+              />
             </div>
 
             <div>

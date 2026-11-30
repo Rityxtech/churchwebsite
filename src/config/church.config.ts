@@ -346,6 +346,14 @@ export const churchConfig: ChurchConfig = {
         ],
       },
       {
+        label: "Parishes",
+        href: "/parishes",
+        children: [
+          { label: "Parish Finder", href: "/parishes", description: "Search by Province, Zone & Area" },
+          { label: "House Fellowships", href: "/parishes?tab=cells", description: "Find a Sunday Home Cell near you" },
+        ],
+      },
+      {
         label: "Events",
         href: "/events",
         children: [
@@ -364,6 +372,8 @@ export const churchConfig: ChurchConfig = {
     title: "Church Quick Hub",
     quickLinks: [
       { label: "Plan a Visit", href: "/visit" },
+      { label: "Parish Finder", href: "/parishes" },
+      { label: "Home Cells (Fellowships)", href: "/parishes?tab=cells" },
       { label: "Watch Live", href: "/live", badge: "Live" },
       { label: "Latest Sermons", href: "/sermons" },
       { label: "Ministries & Groups", href: "/ministries" },

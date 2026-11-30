@@ -292,8 +292,8 @@ export function MinistriesHub({
       {/* Real Discourse / Nairaland / Reddit-Style Scalable Forum Layout */}
       <section className="py-2.5 md:py-6 px-4 md:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-          {/* Left 3 Cols (Desktop Only): Categories / Groups Directory */}
-          <aside className="hidden lg:block lg:col-span-3 space-y-4">
+          {/* Left 3 Cols (Desktop Only): Sticky Categories / Groups Directory */}
+          <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto space-y-4">
             <div className="church-card p-3.5 space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--church-muted)] px-2">
                 Categories &amp; Groups
@@ -350,7 +350,7 @@ export function MinistriesHub({
           {/* Right 9 Cols: Interactive Topic Feed */}
           <div className="lg:col-span-9 space-y-2.5 lg:space-y-3">
             {/* Sticky Unified Search + Searchable Group Dropdown + Type Filter + Sort Bar */}
-            <div className="sticky top-14 z-30 -mx-4 px-4 py-1.5 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)] lg:static lg:mx-0 lg:p-0 lg:bg-transparent lg:backdrop-blur-none lg:border-b-0">
+            <div className="sticky top-14 lg:top-16 z-30 -mx-4 px-4 py-1.5 bg-[var(--church-bg)]/95 backdrop-blur-md border-b border-[var(--church-border)] lg:mx-0 lg:px-0 lg:py-0 lg:bg-transparent lg:backdrop-blur-none lg:border-b-0">
               <div className="church-card p-2 lg:p-3 flex flex-col gap-1.5 lg:gap-2.5">
               {/* Row 1: Full-width Searchbox with Embedded Mobile Sort */}
               <div className="church-input !p-0 !min-h-[38px] sm:!min-h-[42px] flex items-center focus-within:border-[var(--church-primary)] focus-within:ring-2 focus-within:ring-[var(--church-primary)]/15 transition-all">
@@ -401,6 +401,17 @@ export function MinistriesHub({
                       { value: "unanswered", label: "Unanswered" },
                     ]}
                     className="!w-auto !min-h-0 !h-[30px] !border-0 !bg-transparent !shadow-none !rounded-none !py-0 !px-2 !gap-1 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] focus:!ring-0"
+                  />
+                </div>
+
+                {/* Embedded Desktop Group Search Drawer Trigger */}
+                <div className="hidden lg:flex items-center border-l border-[var(--church-border)] pl-1.5 pr-2 shrink-0">
+                  <GroupPicker
+                    groups={groups}
+                    selectedGroupId={selectedGroupId}
+                    totalTopicsCount={recentTopics.length}
+                    onSelectGroup={handleSelectGroup}
+                    triggerClassName="h-[30px] px-2 rounded-md inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--church-muted)] hover:text-[var(--church-fg)] hover:bg-[var(--church-secondary)]/60 transition-colors cursor-pointer max-w-[210px]"
                   />
                 </div>
               </div>

@@ -1,0 +1,21 @@
+{
+  "name": "RCCG Grace Covenant Chapel",
+  "short_name": "Grace Covenant",
+  "description": "Find parishes by Province and Zone, locate House Fellowships, watch live services, and give online.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111c30",
+  "theme_color": "#111c30",
+  "icons": [
+    {
+      "src": "/images/rccg-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/rccg-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

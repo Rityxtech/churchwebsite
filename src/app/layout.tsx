@@ -7,6 +7,12 @@ import { allFontVariables, buildThemeCssVariables } from "@/lib/theme";
 export const metadata: Metadata = {
   title: `${churchConfig.identity.name} | ${churchConfig.identity.tagline}`,
   description: churchConfig.identity.description,
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: churchConfig.identity.shortName,
+  },
   icons: churchConfig.identity.logoUrl
     ? {
         icon: churchConfig.identity.logoUrl,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   ShieldCheck,
   Copy,
@@ -9,10 +9,16 @@ import {
   CreditCard,
   ArrowRight,
   Lock,
+  Printer,
 } from "lucide-react";
 import { churchConfig, type SectionConfig } from "@/config/church.config";
 import type { BankAccountRecord } from "@/lib/data";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+import {
+  DEMO_PARISHES,
+  HOME_PARISH_STORAGE_KEY,
+  type StoredHomeParish,
+} from "@/lib/parishes-data";
 
 type GivingConfig = Extract<SectionConfig, { type: "giving" }>;
 
@@ -30,11 +36,45 @@ export function GivingSection({
     String(paystack.suggestedAmounts[1] || 5000)
   );
   const [category, setCategory] = useState(paystack.categories[0] || "Tithe");
+  const [parishSlug, setParishSlug] = useState<string>("general");
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get("parish");
+      if (fromUrl && DEMO_PARISHES.some((p) => p.slug === fromUrl)) {
+        setParishSlug(fromUrl);
+        return;
+      }
+      const raw = window.localStorage.getItem(HOME_PARISH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoredHomeParish;
+        if (parsed?.slug && DEMO_PARISHES.some((p) => p.slug === parsed.slug)) {
+          setParishSlug(parsed.slug);
+        }
+      }
+    } catch {
+      // ignore storage/url errors
+    }
+  }, []);
+
+  const selectedParish =
+    parishSlug === "general"
+      ? null
+      : DEMO_PARISHES.find((p) => p.slug === parishSlug) ?? null;
+
+  const parishOptions = [
+    { value: "general", label: "Provincial HQ / General" },
+    ...DEMO_PARISHES.map((p) => ({
+      value: p.slug,
+      label: `${p.name} (${p.province})`,
+    })),
+  ];
 
   const handlePaystackSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,6 +95,8 @@ export function GivingSection({
           donorEmail,
           amount: numericAmount,
           category,
+          parishSlug: selectedParish?.slug ?? null,
+          parishName: selectedParish?.name ?? null,
           note: note || undefined,
         }),
       });
@@ -262,6 +304,19 @@ export function GivingSection({
                 </div>
               </div>
 
+              <div>
+                <label htmlFor="give-parish" className="block text-xs font-semibold mb-1">
+                  Designate Parish (optional)
+                </label>
+                <CustomSelect
+                  id="give-parish"
+                  value={parishSlug}
+                  onChange={setParishSlug}
+                  options={parishOptions}
+                  className="!min-h-[42px] !py-2 text-sm"
+                />
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
 
                 <div>
@@ -328,16 +383,26 @@ export function GivingSection({
               )}
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="church-btn-accent w-full py-3 font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {submitting
-                ? "Processing..."
-                : `Give ${paystack.currencySymbol}${Number(amount || 0).toLocaleString()} Securely`}
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="church-btn-accent flex-1 py-3 font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {submitting
+                  ? "Processing..."
+                  : `Give ${paystack.currencySymbol}${Number(amount || 0).toLocaleString()} Securely`}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-4 py-3 rounded-[var(--church-radius)] border border-[var(--church-border)] text-xs sm:text-sm font-semibold text-[var(--church-primary)] hover:bg-gray-50 inline-flex items-center justify-center gap-1.5 print:hidden"
+              >
+                <Printer className="w-4 h-4" aria-hidden="true" />
+                Print Record
+              </button>
+            </div>
           </form>
         </div>
       </div>

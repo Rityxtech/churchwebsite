@@ -11,6 +11,8 @@ const initializeSchema = z.object({
   donorEmail: z.string().trim().email(),
   amount: z.number().positive().max(100_000_000),
   category: z.string().trim().min(2).max(80),
+  parishSlug: z.string().trim().max(120).optional().nullable(),
+  parishName: z.string().trim().max(160).optional().nullable(),
   note: z.string().trim().max(300).optional(),
 });
 
@@ -25,7 +27,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { donorName, donorEmail, amount, category, note } = parsed.data;
+    const { donorName, donorEmail, amount, category, parishSlug, parishName, note } =
+      parsed.data;
     const currency = churchConfig.paystack.currency;
     const amountSubunit = Math.round(amount * 100);
     const reference = `CH-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
@@ -44,6 +47,8 @@ export async function POST(request: Request) {
         amountSubunit,
         currency,
         category,
+        parishSlug: parishSlug || null,
+        parishName: parishName || null,
         note: note || null,
         status: "pending",
       });
@@ -58,6 +63,8 @@ export async function POST(request: Request) {
       metadata: {
         donorName,
         category,
+        parishSlug: parishSlug || "",
+        parishName: parishName || "",
         note: note || "",
         church: churchConfig.identity.name,
       },

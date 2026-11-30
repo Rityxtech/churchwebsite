@@ -1,23 +1,130 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { Radio, Heart, HeartHandshake, FileText, Send, Play } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  Radio,
+  Heart,
+  HeartHandshake,
+  FileText,
+  Send,
+  Play,
+  CalendarClock,
+  Building2,
+} from "lucide-react";
 import { churchConfig } from "@/config/church.config";
+import { HOME_PARISH_STORAGE_KEY, type StoredHomeParish } from "@/lib/parishes-data";
 
 type CompanionTab = "prayer" | "notes" | "give";
+type StreamMode = "national" | "parish";
+
+interface RccgProgramme {
+  id: string;
+  name: string;
+  schedule: string;
+  description: string;
+}
+
+const RCCG_PROGRAMMES: RccgProgramme[] = [
+  {
+    id: "holy-ghost-service",
+    name: "Holy Ghost Service",
+    schedule: "1st Friday · 7:00 PM WAT",
+    description: "Monthly all-night prayer & miracles from Redemption City",
+  },
+  {
+    id: "thanksgiving-sunday",
+    name: "Thanksgiving Sunday",
+    schedule: "1st Sunday · 7:30 AM WAT",
+    description: "Monthly praise, testimonies & covenant thanksgiving",
+  },
+  {
+    id: "digging-deep",
+    name: "Digging Deep",
+    schedule: "Every Tuesday · 6:00 PM WAT",
+    description: "Weekly systematic Bible study across all parishes",
+  },
+  {
+    id: "faith-clinic",
+    name: "Faith Clinic",
+    schedule: "Every Thursday · 6:00 PM WAT",
+    description: "Midweek hour of prevailing prayer & spiritual renewal",
+  },
+  {
+    id: "holy-ghost-congress",
+    name: "Holy Ghost Congress",
+    schedule: "Annual December Gathering",
+    description: "Global RCCG convocation of nations at Redemption City",
+  },
+];
+
+function getNextFirstFriday(now: Date): Date {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const findFirstFriday = (y: number, m: number) => {
+    const d = new Date(y, m, 1, 19, 0, 0, 0);
+    const offset = (5 - d.getDay() + 7) % 7;
+    d.setDate(1 + offset);
+    return d;
+  };
+  let target = findFirstFriday(year, month);
+  if (target.getTime() <= now.getTime()) {
+    target = findFirstFriday(year, month + 1);
+  }
+  return target;
+}
+
+function formatCountdown(ms: number): string {
+  if (ms <= 0) return "Live Now";
+  const totalSec = Math.floor(ms / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  return `${days}d ${hours}h ${mins}m`;
+}
 
 export function LiveStreamHub() {
   const { live } = churchConfig.pages;
   const { identity } = churchConfig;
   const [tab, setTab] = useState<CompanionTab>("prayer");
+  const [streamMode, setStreamMode] = useState<StreamMode>("national");
+  const [homeParish, setHomeParish] = useState<StoredHomeParish | null>(null);
+  const [countdownText, setCountdownText] = useState<string>("Calculating...");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [prayerText, setPrayerText] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [notes, setNotes] = useState("");
 
-  const isMp4 = Boolean(live.embedUrl && live.embedUrl.endsWith(".mp4"));
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(HOME_PARISH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoredHomeParish;
+        if (parsed?.slug) {
+          setHomeParish(parsed);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const updateCountdown = () => {
+      const now = new Date();
+      const target = getNextFirstFriday(now);
+      setCountdownText(formatCountdown(target.getTime() - now.getTime()));
+    };
+    updateCountdown();
+    const timer = window.setInterval(updateCountdown, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const activeEmbedUrl =
+    streamMode === "parish" && homeParish?.streamUrl
+      ? homeParish.streamUrl
+      : live.embedUrl;
+
+  const isMp4 = Boolean(activeEmbedUrl && activeEmbedUrl.endsWith(".mp4"));
 
   const handlePrayerSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -31,6 +138,8 @@ export function LiveStreamHub() {
           email,
           subject: "Live Stream Prayer Request",
           message: prayerText,
+          parishSlug: homeParish?.slug ?? null,
+          parishName: homeParish?.name ?? null,
           isPrayerRequest: true,
         }),
       });
@@ -47,6 +156,54 @@ export function LiveStreamHub() {
   return (
     <section className="bg-[#0b1322] text-white py-5 md:py-7 px-4 md:px-6 lg:px-8 border-b border-white/10">
       <div className="max-w-7xl mx-auto space-y-4">
+        {/* Stream Switcher + Holy Ghost Service Countdown */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setStreamMode("national")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                streamMode === "national"
+                  ? "bg-amber-500 text-[#111c30]"
+                  : "bg-white/10 text-white/80 hover:bg-white/15"
+              }`}
+            >
+              <Radio className="w-3.5 h-3.5" />
+              National Stream (Redemption City)
+            </button>
+
+            {homeParish ? (
+              <button
+                type="button"
+                onClick={() => setStreamMode("parish")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  streamMode === "parish"
+                    ? "bg-amber-500 text-[#111c30]"
+                    : "bg-white/10 text-white/80 hover:bg-white/15"
+                }`}
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                {homeParish.name}
+              </button>
+            ) : (
+              <Link
+                href="/parishes"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 text-amber-300 hover:bg-white/10 transition-colors"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                Set Home Parish Stream
+              </Link>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-slate-200">
+            <CalendarClock className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>Next Holy Ghost Service:</span>
+            <span className="font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded">
+              {countdownText}
+            </span>
+          </div>
+        </div>
         {/* Compact Top Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
@@ -84,10 +241,10 @@ export function LiveStreamHub() {
         {/* Theater Split: 8-Col Player + 4-Col Interactive Companion */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           <div className="lg:col-span-8 min-w-0 w-full relative aspect-video rounded-[var(--church-radius)] overflow-hidden bg-black border border-white/15 shadow-2xl">
-            {live.embedUrl ? (
+            {activeEmbedUrl ? (
               isMp4 ? (
                 <video
-                  src={live.embedUrl}
+                  src={activeEmbedUrl}
                   controls
                   autoPlay
                   muted
@@ -97,7 +254,7 @@ export function LiveStreamHub() {
                 />
               ) : (
                 <iframe
-                  src={live.embedUrl}
+                  src={activeEmbedUrl}
                   title={`${identity.name} Live Stream`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -243,6 +400,29 @@ export function LiveStreamHub() {
               )}
             </div>
           </aside>
+        </div>
+
+        {/* RCCG Flagship Programmes Hub */}
+        <div className="pt-3 border-t border-white/10 space-y-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-400">
+            RCCG Flagship Programmes
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            {RCCG_PROGRAMMES.map((prog) => (
+              <div
+                key={prog.id}
+                className="rounded-lg bg-white/5 border border-white/10 p-3 space-y-1"
+              >
+                <p className="text-xs font-bold text-white">{prog.name}</p>
+                <p className="text-[11px] font-semibold text-amber-300">
+                  {prog.schedule}
+                </p>
+                <p className="text-[11px] text-slate-300 leading-snug">
+                  {prog.description}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

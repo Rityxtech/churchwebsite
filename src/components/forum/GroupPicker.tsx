@@ -24,11 +24,13 @@ export function GroupPicker({
   selectedGroupId,
   totalTopicsCount,
   onSelectGroup,
+  triggerClassName,
 }: {
   groups: ForumGroupRecord[];
   selectedGroupId: number | "all";
   totalTopicsCount: number;
   onSelectGroup: (groupId: number | "all") => void;
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [groupQuery, setGroupQuery] = useState("");
@@ -86,7 +88,10 @@ export function GroupPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="church-input !min-h-[36px] sm:!min-h-[40px] !py-1 sm:!py-1.5 text-xs sm:text-sm flex items-center justify-between gap-2 text-left cursor-pointer"
+        className={
+          triggerClassName ||
+          "church-input !min-h-[36px] sm:!min-h-[40px] !py-1 sm:!py-1.5 text-xs sm:text-sm flex items-center justify-between gap-2 text-left cursor-pointer"
+        }
       >
         <span className="inline-flex items-center gap-1.5 min-w-0">
           <FolderKanban

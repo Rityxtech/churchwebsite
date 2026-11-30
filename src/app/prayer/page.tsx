@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Quote,
   HeartHandshake,
@@ -15,6 +15,11 @@ import { SiteShell } from "@/components/layout/SiteShell";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { Pagination } from "@/components/ui/Pagination";
 import { churchConfig } from "@/config/church.config";
+import {
+  DEMO_PARISHES,
+  HOME_PARISH_STORAGE_KEY,
+  type StoredHomeParish,
+} from "@/lib/parishes-data";
 
 const PRAYER_CATEGORIES = [
   "General Prayer",
@@ -42,9 +47,43 @@ export default function PrayerPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [parishSlug, setParishSlug] = useState("general");
   const [category, setCategory] = useState<string>(PRAYER_CATEGORIES[0]);
   const [requestText, setRequestText] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get("parish");
+      if (fromUrl && DEMO_PARISHES.some((p) => p.slug === fromUrl)) {
+        setParishSlug(fromUrl);
+        return;
+      }
+      const raw = window.localStorage.getItem(HOME_PARISH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoredHomeParish;
+        if (parsed?.slug && DEMO_PARISHES.some((p) => p.slug === parsed.slug)) {
+          setParishSlug(parsed.slug);
+        }
+      }
+    } catch {
+      // ignore storage/url errors
+    }
+  }, []);
+
+  const selectedParish =
+    parishSlug === "general"
+      ? null
+      : DEMO_PARISHES.find((p) => p.slug === parishSlug) ?? null;
+
+  const parishOptions = [
+    { value: "general", label: "Provincial Prayer Desk (General)" },
+    ...DEMO_PARISHES.map((p) => ({
+      value: p.slug,
+      label: `${p.name} (${p.city})`,
+    })),
+  ];
 
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<(typeof FILTER_TABS)[number]>("All");
@@ -101,6 +140,8 @@ export default function PrayerPage() {
         body: JSON.stringify({
           name,
           email,
+          parishSlug: selectedParish?.slug ?? null,
+          parishName: selectedParish?.name ?? null,
           subject: `Prayer Request: ${category}`,
           message: requestText,
           isPrayerRequest: true,
@@ -417,6 +458,21 @@ export default function PrayerPage() {
                       className="church-input !min-h-[42px] !py-2 text-sm"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prayer-parish"
+                    className="block text-xs font-semibold mb-1"
+                  >
+                    Route to Parish Pastorate (optional)
+                  </label>
+                  <CustomSelect
+                    id="prayer-parish"
+                    value={parishSlug}
+                    onChange={setParishSlug}
+                    options={parishOptions}
+                  />
                 </div>
 
                 <div>
