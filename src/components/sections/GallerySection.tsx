@@ -18,6 +18,7 @@ export function GallerySection({
   const [activeAlbum, setActiveAlbum] = useState<string>("All");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const albums = useMemo(() => {
     const unique = Array.from(
@@ -224,7 +225,25 @@ export function GallerySection({
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
 
-            <div className="relative flex-1 min-h-0 sm:aspect-[16/10] bg-black flex items-center justify-center">
+            <div
+              className="relative flex-1 min-h-0 sm:aspect-[16/10] bg-black flex items-center justify-center touch-pan-y select-none"
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+              }}
+              onTouchEnd={(e) => {
+                const start = touchStartRef.current;
+                const t = e.changedTouches[0];
+                touchStartRef.current = null;
+                if (!start || !t || items.length <= 1) return;
+                const dx = t.clientX - start.x;
+                const dy = t.clientY - start.y;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                  if (dx < 0) goNext();
+                  else goPrev();
+                }
+              }}
+            >
               {currentItem.mediaType === "video" ? (
                 <video src={currentItem.url} controls autoPlay className="w-full h-full object-contain" />
               ) : (

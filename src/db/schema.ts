@@ -192,6 +192,22 @@ export const feedbackSubmissions = pgTable("feedback_submissions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const reels = pgTable("reels", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  speaker: text("speaker"),
+  caption: text("caption"),
+  parishSlug: text("parish_slug"),
+  bunnyVideoId: text("bunny_video_id"),
+  hlsUrl: text("hls_url").notNull(),
+  thumbnailUrl: text("thumbnail_url"),
+  durationSec: integer("duration_sec"),
+  likesCount: integer("likes_count").notNull().default(0),
+  viewsCount: integer("views_count").notNull().default(0),
+  isPublished: boolean("is_published").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const auditLogs = pgTable("audit_logs", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),

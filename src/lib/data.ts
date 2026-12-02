@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { desc, eq } from "drizzle-orm";
 import { getDb, hasDatabaseConfigured } from "@/db";
 import {
@@ -71,7 +72,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Discover how the grace of God empowers everyday believers to live with courage, peace, and purpose in uncertain times.",
     videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: null,
     preachedAt: new Date("2026-11-22T10:00:00Z"),
   },
@@ -84,7 +85,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "A practical audio teaching on corporate prayer, intercession, and watching God answer when His people unite in one accord.",
     videoUrl: null,
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-    thumbnailUrl: "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/general-overseer.png",
     notesUrl: null,
     preachedAt: new Date("2026-11-15T10:00:00Z"),
   },
@@ -97,7 +98,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Read this week's pastoral study guide on biblical stewardship, cheerful giving, and advancing God's work in our city.",
     videoUrl: null,
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/general-overseer.png",
     notesUrl: "/messages",
     preachedAt: new Date("2026-11-08T10:00:00Z"),
   },
@@ -110,7 +111,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Biblical wisdom for marriage, parenting, and cultivating an atmosphere of love and faith at home.",
     videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: null,
     preachedAt: new Date("2026-11-01T10:00:00Z"),
   },
@@ -123,7 +124,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Bringing Christ-like integrity, excellence, and compassion into your workplace and neighborhood.",
     videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: null,
     preachedAt: new Date("2026-10-25T10:00:00Z"),
   },
@@ -136,7 +137,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Finding unshakeable peace and joy in God's promises during seasons of transition.",
     videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: null,
     preachedAt: new Date("2026-10-18T10:00:00Z"),
   },
@@ -149,7 +150,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "An intimate audio session on discernment, stillness, and walking daily with the Holy Spirit.",
     videoUrl: null,
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-    thumbnailUrl: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/general-overseer.png",
     notesUrl: null,
     preachedAt: new Date("2026-10-11T10:00:00Z"),
   },
@@ -162,7 +163,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Reflective audio worship and communion teaching from our Wednesday evening gathering.",
     videoUrl: null,
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-    thumbnailUrl: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: null,
     preachedAt: new Date("2026-10-04T10:00:00Z"),
   },
@@ -175,7 +176,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Audio encouragement on standing firm in Scripture when anxiety knocks at the door.",
     videoUrl: null,
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
-    thumbnailUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: null,
     preachedAt: new Date("2026-09-27T10:00:00Z"),
   },
@@ -188,7 +189,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Daily Scripture readings, prayer points, and reflection questions for our church-wide prayer week.",
     videoUrl: null,
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/general-overseer.png",
     notesUrl: "/messages",
     preachedAt: new Date("2026-09-20T10:00:00Z"),
   },
@@ -201,7 +202,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "Written study notes for ministry workers and life group leaders on humility and faithfulness.",
     videoUrl: null,
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: "/messages",
     preachedAt: new Date("2026-09-13T10:00:00Z"),
   },
@@ -214,7 +215,7 @@ const DEMO_SERMONS: SermonRecord[] = [
       "A clear, practical written guide on salvation, baptism, daily Bible reading, and church family.",
     videoUrl: null,
     audioUrl: null,
-    thumbnailUrl: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80",
+    thumbnailUrl: "/images/church/choir-praise.jpg",
     notesUrl: "/messages",
     preachedAt: new Date("2026-09-06T10:00:00Z"),
   },
@@ -300,7 +301,7 @@ const DEMO_MESSAGES: MessageRecord[] = [
     author: "Pastoral Office",
     body: "Join us this Monday through Friday at 6:00 PM as we seek God together for our families, city, and upcoming outreach.",
     category: "announcement",
-    coverImage: "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=80",
+    coverImage: "/images/church/general-overseer.png",
     createdAt: new Date("2026-11-24T09:00:00Z"),
   },
   {
@@ -309,7 +310,7 @@ const DEMO_MESSAGES: MessageRecord[] = [
     author: "Pastor Grace Adeyemi",
     body: "Before the noise of the day begins, anchor your heart in Psalm 23. The Shepherd goes ahead of you and prepares a table.",
     category: "devotional",
-    coverImage: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=80",
+    coverImage: "/images/church/general-overseer.png",
     createdAt: new Date("2026-11-21T07:00:00Z"),
   },
   {
@@ -318,7 +319,7 @@ const DEMO_MESSAGES: MessageRecord[] = [
     author: "Pastor David Adeyemi",
     body: "We are launching three new community care hubs this quarter. Sign up with the hospitality desk to serve with your gifts.",
     category: "pastoral_letter",
-    coverImage: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=900&q=80",
+    coverImage: "/images/church/choir-praise.jpg",
     createdAt: new Date("2026-11-18T12:00:00Z"),
   },
   {
@@ -346,7 +347,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 1,
     title: "Sunday Worship Gathering",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/choir-praise.jpg",
     caption: "Hearts lifted in Sunday worship",
     album: "Worship",
   },
@@ -354,7 +355,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 2,
     title: "Community Fellowship",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/choir-praise.jpg",
     caption: "Connecting together after service",
     album: "Fellowship",
   },
@@ -362,7 +363,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 3,
     title: "Bible Study & Discipleship",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/general-overseer.png",
     caption: "Growing deeper in Scripture",
     album: "Word",
   },
@@ -370,7 +371,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 4,
     title: "Youth & NextGen Night",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/choir-praise.jpg",
     caption: "Empowering the next generation",
     album: "NextGen",
   },
@@ -378,7 +379,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 5,
     title: "City Care Outreach",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/choir-praise.jpg",
     caption: "Serving families in our neighborhood",
     album: "Outreach",
   },
@@ -386,7 +387,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 6,
     title: "Prayer & Intercession",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/general-overseer.png",
     caption: "Evening prayer gathering",
     album: "Prayer",
   },
@@ -394,7 +395,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 7,
     title: "Choir & Worship Rehearsal",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/choir-praise.jpg",
     caption: "Preparing hearts for Sunday",
     album: "Worship",
   },
@@ -402,7 +403,7 @@ const DEMO_MEDIA: MediaRecord[] = [
     id: 8,
     title: "Welcome & Hospitality Team",
     mediaType: "image",
-    url: "https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=900&q=80",
+    url: "/images/church/general-overseer.png",
     caption: "Warm smiles at every door",
     album: "Fellowship",
   },
@@ -430,6 +431,8 @@ const DEMO_BANK_ACCOUNTS: BankAccountRecord[] = [
 ];
 
 export async function getPublishedSermons(limit = 12): Promise<SermonRecord[]> {
+  "use cache";
+  cacheLife("minutes");
   if (!hasDatabaseConfigured()) return DEMO_SERMONS.slice(0, limit);
   try {
     const db = getDb();
@@ -446,6 +449,8 @@ export async function getPublishedSermons(limit = 12): Promise<SermonRecord[]> {
 }
 
 export async function getPublishedServices(): Promise<ServiceRecord[]> {
+  "use cache";
+  cacheLife("minutes");
   if (!hasDatabaseConfigured()) return DEMO_SERVICES;
   try {
     const db = getDb();
@@ -460,6 +465,8 @@ export async function getPublishedServices(): Promise<ServiceRecord[]> {
 }
 
 export async function getPublishedMessages(limit = 12): Promise<MessageRecord[]> {
+  "use cache";
+  cacheLife("minutes");
   if (!hasDatabaseConfigured()) return DEMO_MESSAGES.slice(0, limit);
   try {
     const db = getDb();
@@ -476,6 +483,8 @@ export async function getPublishedMessages(limit = 12): Promise<MessageRecord[]>
 }
 
 export async function getPublishedMedia(limit = 24): Promise<MediaRecord[]> {
+  "use cache";
+  cacheLife("minutes");
   if (!hasDatabaseConfigured()) return DEMO_MEDIA.slice(0, limit);
   try {
     const db = getDb();
@@ -492,6 +501,8 @@ export async function getPublishedMedia(limit = 24): Promise<MediaRecord[]> {
 }
 
 export async function getActiveBankAccounts(): Promise<BankAccountRecord[]> {
+  "use cache";
+  cacheLife("minutes");
   if (!hasDatabaseConfigured()) return DEMO_BANK_ACCOUNTS;
   try {
     const db = getDb();

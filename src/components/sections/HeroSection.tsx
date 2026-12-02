@@ -11,7 +11,7 @@ type HeroConfig = Extract<SectionConfig, { type: "hero" }>;
 export function HeroSection({ config }: { config: HeroConfig }) {
   const defaultPoster =
     config.mediaUrl ||
-    "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1400&q=80";
+    "/images/church/choir-praise.jpg";
 
   const slides: HeroSlide[] =
     config.slides && config.slides.length > 0
@@ -52,7 +52,7 @@ export function HeroSection({ config }: { config: HeroConfig }) {
 
     return (
       <section className="relative flex flex-col text-white overflow-hidden bg-black">
-        <div className="relative h-[340px] sm:h-[390px] md:h-[415px] lg:h-[445px] flex items-stretch justify-center overflow-hidden">
+        <div className="relative h-[410px] sm:h-[410px] md:h-[425px] lg:h-[450px] flex items-stretch justify-center overflow-hidden">
           {slides.map((slide, idx) => {
             const isActive = idx === activeIndex;
             const poster = slide.posterUrl || defaultPoster;

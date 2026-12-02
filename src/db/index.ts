@@ -1,22 +1,43 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { Pool } from "pg";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
 
-let cachedDb: NeonHttpDatabase<typeof schema> | null = null;
+const globalForDb = globalThis as unknown as {
+  pgPool?: Pool;
+  drizzleDb?: NodePgDatabase<typeof schema>;
+};
 
 export function hasDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
+  return Boolean(
+    process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0
+  );
 }
 
-export function getDb(): NeonHttpDatabase<typeof schema> {
+export function getDb(): NodePgDatabase<typeof schema> {
   if (!hasDatabaseConfigured()) {
     throw new Error(
-      "DATABASE_URL is not configured. Link Vercel Postgres or set DATABASE_URL in .env.local."
+      "DATABASE_URL is not configured. Set DATABASE_URL in .env.local or Vercel Environment Variables."
     );
   }
-  if (!cachedDb) {
-    const sql = neon(process.env.DATABASE_URL!);
-    cachedDb = drizzle(sql, { schema });
+
+  if (!globalForDb.drizzleDb) {
+    const connectionString = process.env.DATABASE_URL!;
+    const needsSsl =
+      connectionString.includes("sslmode=require") ||
+      connectionString.includes("rds.amazonaws.com") ||
+      process.env.NODE_ENV === "production";
+
+    const pool =
+      globalForDb.pgPool ??
+      new Pool({
+        connectionString: connectionString.replace(/[?&]sslmode=[^&]+/i, ""),
+        max: 5,
+        ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+      });
+
+    globalForDb.pgPool = pool;
+    globalForDb.drizzleDb = drizzle(pool, { schema });
   }
-  return cachedDb;
+
+  return globalForDb.drizzleDb;
 }

@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { asc, eq } from "drizzle-orm";
 import { getDb, hasDatabaseConfigured } from "@/db";
 import { houseFellowships, parishes } from "@/db/schema";
@@ -11,6 +12,8 @@ import {
 export * from "@/lib/parishes-data";
 
 export async function getPublishedParishes(): Promise<ParishRecord[]> {
+  "use cache";
+  cacheLife("minutes");
   if (!hasDatabaseConfigured()) {
     return DEMO_PARISHES;
   }
@@ -57,6 +60,8 @@ export async function getParishBySlug(slug: string): Promise<ParishRecord | null
 }
 
 export async function getHouseFellowships(): Promise<HouseFellowshipRecord[]> {
+  "use cache";
+  cacheLife("minutes");
   if (!hasDatabaseConfigured()) {
     return DEMO_HOUSE_FELLOWSHIPS;
   }

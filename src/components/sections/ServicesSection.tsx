@@ -110,7 +110,7 @@ export function ServicesSection({
                 src={config.spotlightVideoUrl}
                 poster={
                   config.spotlightPosterUrl ||
-                  "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1200&q=80"
+                  "/images/church/choir-praise.jpg"
                 }
                 autoPlay
                 muted
@@ -123,7 +123,7 @@ export function ServicesSection({
               <img
                 src={
                   config.spotlightPosterUrl ||
-                  "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1200&q=80"
+                  "/images/church/choir-praise.jpg"
                 }
                 alt={activeService.name}
                 className="absolute inset-0 w-full h-full object-cover church-ken-burns-a"

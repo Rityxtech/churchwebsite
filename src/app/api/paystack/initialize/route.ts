@@ -5,6 +5,7 @@ import { churchConfig } from "@/config/church.config";
 import { getDb, hasDatabaseConfigured } from "@/db";
 import { donations } from "@/db/schema";
 import { initializePaystackTransaction } from "@/lib/paystack";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 const initializeSchema = z.object({
   donorName: z.string().trim().min(2).max(120),
@@ -18,6 +19,16 @@ const initializeSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({
+      key: `paystack-init:${ip}`,
+      limit: 10,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterSec);
+    }
+
     const body = await request.json();
     const parsed = initializeSchema.safeParse(body);
     if (!parsed.success) {

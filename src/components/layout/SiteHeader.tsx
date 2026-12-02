@@ -508,14 +508,26 @@ export function SiteHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
 
           {/* Compact Sticky Drawer Footer */}
           <div className="p-3.5 border-t border-[var(--church-border)] bg-[var(--church-secondary)]/30 space-y-2.5 shrink-0">
-            <Link
-              href={navigation.primaryCta.href}
-              onClick={closeDrawer}
-              className="church-btn-primary w-full py-2.5 text-xs font-semibold flex items-center justify-center gap-2"
-            >
-              <Heart className="w-3.5 h-3.5" aria-hidden="true" />
-              {navigation.primaryCta.label}
-            </Link>
+            <div className={navigation.secondaryCta ? "grid grid-cols-2 gap-2" : ""}>
+              {navigation.secondaryCta && (
+                <Link
+                  href={navigation.secondaryCta.href}
+                  onClick={closeDrawer}
+                  className="church-btn-live w-full py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+                  {navigation.secondaryCta.label}
+                </Link>
+              )}
+              <Link
+                href={navigation.primaryCta.href}
+                onClick={closeDrawer}
+                className="church-btn-primary w-full py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5"
+              >
+                <Heart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                {navigation.primaryCta.label}
+              </Link>
+            </div>
 
             <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--church-muted)] px-0.5">
               <a

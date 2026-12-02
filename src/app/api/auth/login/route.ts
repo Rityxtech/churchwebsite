@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, hasDatabaseConfigured } from "@/db";
 import { users } from "@/db/schema";
-import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import { createSessionToken, setSessionCookie, verifyPassword } from "@/lib/auth";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -12,6 +13,19 @@ const loginSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({
+      key: `login:${ip}`,
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(
+        rl.retryAfterSec,
+        "Too many sign-in attempts. Please wait a few minutes before trying again."
+      );
+    }
+
     if (!hasDatabaseConfigured()) {
       return NextResponse.json(
         { error: "Database is not configured yet. Set DATABASE_URL and run db:seed." },
@@ -51,14 +65,18 @@ export async function POST(request: Request) {
       );
     }
 
-    await setSessionCookie({
+    const sessionPayload = {
       userId: user.id,
       email: user.email,
       name: user.name,
       role: user.role,
-    });
+    };
+
+    await setSessionCookie(sessionPayload);
+    const token = await createSessionToken(sessionPayload);
 
     return NextResponse.json({
+      token,
       user: {
         id: user.id,
         name: user.name,

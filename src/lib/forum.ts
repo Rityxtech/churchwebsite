@@ -53,7 +53,7 @@ const DEMO_GROUPS: ForumGroupRecord[] = [
     description: "Ask biblical questions, share prayer requests, and grow together in Scripture.",
     rules: "1. Speak with grace and respect.\n2. Back up doctrinal answers with Scripture.\n3. No spam, politics, or personal attacks.",
     schedule: "Open 24/7 • Pastors respond daily",
-    imageUrl: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/church/general-overseer.png",
     topicCount: 2,
   },
   {
@@ -63,7 +63,7 @@ const DEMO_GROUPS: ForumGroupRecord[] = [
     description: "Career, purpose, university life, relationships, and living boldly for Christ.",
     rules: "1. Keep discussions encouraging and Christ-centered.\n2. Respect privacy—do not share others' personal struggles outside.",
     schedule: "Saturdays • 4:00 PM",
-    imageUrl: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/church/choir-praise.jpg",
     topicCount: 1,
   },
   {
@@ -73,7 +73,7 @@ const DEMO_GROUPS: ForumGroupRecord[] = [
     description: "Godly wisdom for building strong homes, parenting, and healthy marriages.",
     rules: "1. Honor your spouse and family in how you share.\n2. Seek wise counsel; sensitive matters can be sent privately to pastors.",
     schedule: "Monthly • First Saturdays",
-    imageUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/church/choir-praise.jpg",
     topicCount: 1,
   },
   {
@@ -83,7 +83,7 @@ const DEMO_GROUPS: ForumGroupRecord[] = [
     description: "Department updates, song lists, volunteer coordination, and city care projects.",
     rules: "1. Stay on-topic for ministry logistics and encouragement.\n2. Confirm rehearsal attendance in advance.",
     schedule: "Thursdays • 6:00 PM",
-    imageUrl: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/church/choir-praise.jpg",
     topicCount: 1,
   },
 ];

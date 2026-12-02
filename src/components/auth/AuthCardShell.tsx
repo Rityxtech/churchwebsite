@@ -15,7 +15,7 @@ export function AuthCardShell({
   heroTitle = "Connect, Ask Questions & Grow Together in Faith.",
   heroSubtitle = "Join vibrant life groups, share prayer requests, and participate in meaningful discussions with our church family.",
   imageUrl = churchConfig.pages.visit.heroImageUrl ||
-    "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=80",
+    "/images/church/choir-praise.jpg",
   children,
   footer,
 }: {

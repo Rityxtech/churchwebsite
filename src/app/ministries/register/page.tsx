@@ -22,6 +22,9 @@ function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [step, setStep] = useState<"form" | "verify">("form");
+  const [otp, setOtp] = useState("");
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -53,6 +56,36 @@ function RegisterForm() {
         setLoading(false);
         return;
       }
+      if (data.requiresVerification) {
+        setDevOtpHint(data.devOtp || null);
+        setStep("verify");
+        setLoading(false);
+        return;
+      }
+      router.push(nextUrl);
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Invalid verification code.");
+        setLoading(false);
+        return;
+      }
       router.push(nextUrl);
       router.refresh();
     } catch {
@@ -81,6 +114,77 @@ function RegisterForm() {
         </p>
       }
     >
+      {step === "verify" ? (
+        <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <div className="p-3 rounded-xl bg-[var(--church-secondary)]/60 border border-[var(--church-border)] text-xs text-[var(--church-muted)]">
+            Enter the 6-digit verification code sent to{" "}
+            <strong className="text-[var(--church-fg)]">{email}</strong>.
+            {devOtpHint && (
+              <span className="block mt-1 font-mono text-[var(--church-primary)]">
+                Dev code (Resend not set): {devOtpHint}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="r-otp" className="block text-xs font-semibold mb-1">
+              6-Digit Verification Code
+            </label>
+            <input
+              id="r-otp"
+              type="text"
+              inputMode="numeric"
+              pattern="\d{6}"
+              maxLength={6}
+              required
+              placeholder="123456"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              className="church-input text-center font-mono text-lg tracking-[0.35em]"
+            />
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs sm:text-sm text-red-700 font-medium"
+            >
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading || otp.length !== 6}
+            className="church-btn-primary w-full h-11 rounded-xl text-xs font-bold tracking-[0.12em] uppercase gap-2 disabled:opacity-60"
+          >
+            {loading ? "Verifying..." : "Verify & Complete Sign Up"}
+            {!loading && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
+          </button>
+
+          <div className="flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setStep("form");
+                setOtp("");
+                setError(null);
+              }}
+              className="text-[var(--church-muted)] hover:text-[var(--church-fg)] underline"
+            >
+              Change email
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={loading}
+              className="font-semibold text-[var(--church-primary)] hover:underline"
+            >
+              Resend code
+            </button>
+          </div>
+        </form>
+      ) : (
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <AuthInputField
@@ -147,10 +251,11 @@ function RegisterForm() {
           disabled={loading}
           className="church-btn-primary w-full h-11 rounded-xl text-xs font-bold tracking-[0.12em] uppercase gap-2 disabled:opacity-60"
         >
-          {loading ? "Creating Account..." : "Create Account"}
+          {loading ? "Sending Code..." : "Create Account"}
           {!loading && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
         </button>
       </form>
+      )}
     </AuthCardShell>
   );
 }

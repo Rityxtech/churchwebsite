@@ -4,6 +4,8 @@ import { z } from "zod";
 import { getDb, hasDatabaseConfigured } from "@/db";
 import { users } from "@/db/schema";
 import { createPasswordResetOtpChallenge } from "@/lib/auth";
+import { hasResendConfigured, sendPasswordResetOtpEmail } from "@/lib/email";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 export const OTP_CHALLENGE_COOKIE = "church_pw_otp_challenge";
 
@@ -13,6 +15,19 @@ const ForgotSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({
+      key: `forgot:${ip}`,
+      limit: 4,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(
+        rl.retryAfterSec,
+        "Too many reset code requests. Please wait a few minutes."
+      );
+    }
+
     const body = await request.json();
     const parsed = ForgotSchema.safeParse(body);
     if (!parsed.success) {
@@ -46,7 +61,12 @@ export async function POST(request: NextRequest) {
           pwHashPrefix: user.passwordHash.slice(0, 12),
         });
         challengeToken = created.challengeToken;
-        if (process.env.NODE_ENV !== "production") {
+        if (hasResendConfigured()) {
+          await sendPasswordResetOtpEmail({
+            to: user.email,
+            otp: created.otp,
+          });
+        } else if (process.env.NODE_ENV !== "production") {
           devOtp = created.otp;
         }
       }

@@ -334,7 +334,7 @@ export function MessagesSection({
               const Icon = meta.icon;
               const bgImage =
                 featured.coverImage ||
-                "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=80";
+                "/images/church/general-overseer.png";
 
               return (
                 <article

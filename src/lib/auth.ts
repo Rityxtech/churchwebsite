@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 
@@ -94,6 +94,14 @@ export async function clearSessionCookie(): Promise<void> {
 }
 
 export async function getCurrentSession(): Promise<SessionPayload | null> {
+  const headerStore = await headers();
+  const authHeader = headerStore.get("authorization");
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const bearerToken = authHeader.slice(7).trim();
+    if (bearerToken) {
+      return verifySessionToken(bearerToken);
+    }
+  }
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
@@ -207,6 +215,76 @@ export async function verifyPasswordResetToken(
       userId: payload.userId,
       email: payload.email,
       pwHashPrefix: payload.pwHashPrefix,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface SignupChallengePayload {
+  name: string;
+  email: string;
+  passwordHash: string;
+}
+
+export async function createSignupOtpChallenge(
+  payload: SignupChallengePayload
+): Promise<{ otp: string; challengeToken: string }> {
+  const otp = String(crypto.randomInt(100000, 1000000));
+  const email = payload.email.trim().toLowerCase();
+  const otpHash = crypto
+    .createHmac("sha256", getSecretKey())
+    .update(`signup:${email}:${otp}`)
+    .digest("hex");
+
+  const challengeToken = await new SignJWT({
+    name: payload.name,
+    email,
+    passwordHash: payload.passwordHash,
+    otpHash,
+    purpose: "signup-otp",
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("15m")
+    .sign(getSecretKey());
+
+  return { otp, challengeToken };
+}
+
+export async function verifySignupOtpChallenge(
+  challengeToken: string,
+  email: string,
+  otp: string
+): Promise<SignupChallengePayload | null> {
+  try {
+    const { payload } = await jwtVerify(challengeToken, getSecretKey());
+    if (
+      payload.purpose !== "signup-otp" ||
+      typeof payload.name !== "string" ||
+      typeof payload.email !== "string" ||
+      typeof payload.passwordHash !== "string" ||
+      typeof payload.otpHash !== "string"
+    ) {
+      return null;
+    }
+    if (payload.email !== email.trim().toLowerCase()) return null;
+
+    const expectedHex = crypto
+      .createHmac("sha256", getSecretKey())
+      .update(`signup:${payload.email}:${otp.trim()}`)
+      .digest("hex");
+
+    const a = Buffer.from(payload.otpHash, "hex");
+    const b = Buffer.from(expectedHex, "hex");
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return null;
+    }
+
+    return {
+      name: payload.name,
+      email: payload.email,
+      passwordHash: payload.passwordHash,
     };
   } catch {
     return null;

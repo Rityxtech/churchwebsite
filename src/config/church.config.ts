@@ -319,6 +319,33 @@ export const churchConfig: ChurchConfig = {
     items: [
       { label: "Home", href: "/" },
       {
+        label: "Parishes",
+        href: "/parishes",
+        children: [
+          { label: "Parish Finder", href: "/parishes", description: "Search by Province, Zone & Area" },
+          { label: "House Fellowships", href: "/parishes?tab=cells", description: "Find a Sunday Home Cell near you" },
+        ],
+      },
+      {
+        label: "Sermons",
+        href: "/sermons",
+        children: [
+          { label: "Sermon Library", href: "/sermons", description: "Watch & listen to messages" },
+          { label: "Watch Live Stream", href: "/live", description: "Join our live worship stream" },
+          { label: "Pastoral Messages", href: "/messages", description: "Devotionals & announcements" },
+        ],
+      },
+      {
+        label: "Events",
+        href: "/events",
+        children: [
+          { label: "Upcoming Events", href: "/events", description: "Special services & gatherings" },
+          { label: "Photo & Video Gallery", href: "/gallery", description: "Captured church moments" },
+          { label: "Service Schedule", href: "/#services", description: "Sunday & midweek times" },
+        ],
+      },
+      { label: "Prayer", href: "/prayer" },
+      {
         label: "New Here",
         href: "/visit",
         children: [
@@ -336,33 +363,6 @@ export const churchConfig: ChurchConfig = {
           { label: "Leadership", href: "/#pastor", description: "Meet our pastors & elders" },
         ],
       },
-      {
-        label: "Sermons",
-        href: "/sermons",
-        children: [
-          { label: "Sermon Library", href: "/sermons", description: "Watch & listen to messages" },
-          { label: "Watch Live Stream", href: "/live", description: "Join our live worship stream" },
-          { label: "Pastoral Messages", href: "/messages", description: "Devotionals & announcements" },
-        ],
-      },
-      {
-        label: "Parishes",
-        href: "/parishes",
-        children: [
-          { label: "Parish Finder", href: "/parishes", description: "Search by Province, Zone & Area" },
-          { label: "House Fellowships", href: "/parishes?tab=cells", description: "Find a Sunday Home Cell near you" },
-        ],
-      },
-      {
-        label: "Events",
-        href: "/events",
-        children: [
-          { label: "Upcoming Events", href: "/events", description: "Special services & gatherings" },
-          { label: "Photo & Video Gallery", href: "/gallery", description: "Captured church moments" },
-          { label: "Service Schedule", href: "/#services", description: "Sunday & midweek times" },
-        ],
-      },
-      { label: "Prayer", href: "/prayer" },
       {
         label: "Contact",
         href: "/contact",
@@ -435,7 +435,7 @@ export const churchConfig: ChurchConfig = {
       eyebrow: "New Here?",
       title: "Plan Your Visit This Sunday",
       subtitle: "Everything you need to feel right at home on your first visit.",
-      heroImageUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=80",
+      heroImageUrl: "/images/church/choir-praise.jpg",
       serviceOptions: [
         "Sunday First Celebration (8:00 AM)",
         "Sunday Family Worship (10:30 AM)",
@@ -492,25 +492,25 @@ export const churchConfig: ChurchConfig = {
           name: "NextGen Kids & Teens",
           schedule: "Sundays • 8:00 AM & 10:30 AM",
           description: "Raising a generation grounded in God's Word through creative, safe, and joyful classes.",
-          imageUrl: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/choir-praise.jpg",
         },
         {
           name: "Worship & Creative Arts",
           schedule: "Rehearsals • Thursdays 6:00 PM",
           description: "Choir, musicians, sound, and media teams leading our church into heartfelt worship.",
-          imageUrl: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/choir-praise.jpg",
         },
         {
           name: "Men & Women Fellowships",
           schedule: "Monthly • First Saturdays",
           description: "Building strong marriages, godly character, mentorship, and lifelong friendships.",
-          imageUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/choir-praise.jpg",
         },
         {
           name: "City Care & Missions",
           schedule: "Bi-weekly • Saturdays 9:00 AM",
           description: "Serving families in need, hospital visits, food drives, and local community outreach.",
-          imageUrl: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/choir-praise.jpg",
         },
       ],
     },
@@ -565,7 +565,7 @@ export const churchConfig: ChurchConfig = {
           headline: "Encounter Grace. Grow in Faith.",
           subheadline:
             "Join our vibrant church family every Sunday at 8:00 AM & 10:30 AM for worship and the Word.",
-          posterUrl: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1400&q=80",
+          posterUrl: "/images/church/redemption-auditorium.jpg",
           primaryCta: { label: "Plan Your Visit", href: "/visit" },
           secondaryCta: { label: "Watch Live", href: "/live" },
         },
@@ -574,7 +574,7 @@ export const churchConfig: ChurchConfig = {
           headline: "Rooted in Scripture. Built for Life.",
           subheadline:
             "Explore recent sermon series, midweek Bible study, and daily devotionals for your whole family.",
-          posterUrl: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1400&q=80",
+          posterUrl: "/images/church/general-overseer.png",
           primaryCta: { label: "Watch Sermons", href: "/sermons" },
           secondaryCta: { label: "Ministries", href: "/ministries" },
         },
@@ -583,7 +583,7 @@ export const churchConfig: ChurchConfig = {
           headline: "Serving Our City With Love.",
           subheadline:
             "Every gift and act of service helps us care for families, equip youth, and share the Gospel.",
-          posterUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=80",
+          posterUrl: "/images/church/choir-praise.jpg",
           primaryCta: { label: "Give Online", href: "/give" },
           secondaryCta: { label: "Prayer & Care", href: "/prayer" },
         },
@@ -599,25 +599,25 @@ export const churchConfig: ChurchConfig = {
           label: "Worship",
           subtitle: "Sundays 8 & 10:30 AM",
           href: "/events",
-          imageUrl: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/choir-praise.jpg",
         },
         {
           label: "Sermons",
           subtitle: "Watch & listen anytime",
           href: "/sermons",
-          imageUrl: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/general-overseer.png",
         },
         {
           label: "Community",
           subtitle: "Life groups & ministries",
           href: "/ministries",
-          imageUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/choir-praise.jpg",
         },
         {
           label: "Give Online",
           subtitle: "Tithes & offerings",
           href: "/give",
-          imageUrl: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/church/choir-praise.jpg",
         },
       ],
     },
@@ -629,7 +629,7 @@ export const churchConfig: ChurchConfig = {
       title: "Worship With Us",
       subtitle: "Weekly gatherings & upcoming special services for the whole family.",
       spotlightPosterUrl:
-        "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1200&q=80",
+        "/images/church/redemption-auditorium.jpg",
     },
     {
       id: "sermons",
@@ -645,12 +645,12 @@ export const churchConfig: ChurchConfig = {
       type: "pastor",
       variant: "portrait-bio",
       enabled: true,
-      title: "From Our Lead Pastor",
-      pastorName: "Pastor David & Grace Adeyemi",
-      pastorRole: "Senior Pastors",
-      bio: "Serving our community for over 15 years with a passion to see families restored, leaders equipped, and the Gospel lived out with compassion and integrity.",
-      quote: "The church is not a building we attend—it is a family we belong to and a light we carry into the city.",
-      imageUrl: "https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=900&q=80",
+      title: "From Our General Overseer",
+      pastorName: "Pastor E. A. Adeboye",
+      pastorRole: "General Overseer, RCCG Worldwide",
+      bio: "Leading The Redeemed Christian Church of God with a passion to see families restored, disciples raised, and the Gospel of Jesus Christ taken to every nation.",
+      quote: "The church is not a building we attend—it is a family we belong to and a light we carry into every nation.",
+      imageUrl: "/images/church/general-overseer.png",
       highlights: [
         { value: "15+", label: "Years of Ministry" },
         { value: "5", label: "Weekly Gatherings" },

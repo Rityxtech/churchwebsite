@@ -110,7 +110,7 @@ async function seed() {
       {
         title: "Sunday Worship Gathering",
         mediaType: "image",
-        url: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=900&q=80",
+        url: "/images/church/choir-praise.jpg",
         caption: "Sunday morning worship",
         album: "Worship",
         createdById: adminId,

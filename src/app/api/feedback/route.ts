@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, hasDatabaseConfigured } from "@/db";
 import { feedbackSubmissions } from "@/db/schema";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 const feedbackSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -21,6 +22,16 @@ const feedbackSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({
+      key: `feedback:${ip}`,
+      limit: 6,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterSec);
+    }
+
     const body = await request.json();
     const parsed = feedbackSchema.safeParse(body);
     if (!parsed.success) {

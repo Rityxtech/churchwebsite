@@ -13,7 +13,7 @@ export function PastorSection({
 }) {
   const img =
     config.imageUrl ||
-    "https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=900&q=80";
+    "/images/church/general-overseer.png";
 
   if (config.variant === "quote-banner") {
     return (
@@ -44,11 +44,11 @@ export function PastorSection({
         {/* Left: Compact 4:3 Editorial Frame with Floating Role Pill */}
         <div className="lg:col-span-5">
           <div className="relative rounded-[var(--church-radius)] overflow-hidden border border-[var(--church-border)] shadow-lg aspect-[4/3]">
-            <img
-              src={img}
-              alt={config.pastorName}
-              className="w-full h-full object-cover"
-            />
+              <img
+                src={img}
+                alt={config.pastorName}
+                className="w-full h-full object-cover object-top"
+              />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-white">
               <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur text-xs font-semibold">
